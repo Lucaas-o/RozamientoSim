@@ -1,0 +1,4786 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      FisLab Newton — Laboratorio Interactivo de Cinemática, Dinámica y Energía
+    </title>
+    <!-- Tailwind CSS vía CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX para renderizado matemático LaTeX -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"],
+            },
+            colors: {
+              lab: {
+                950: "#090d16",
+                900: "#0f172a",
+                850: "#162033",
+                800: "#1e293b",
+                700: "#334155",
+                accent: "#3b82f6",
+                cyan: "#06b6d4",
+                emerald: "#10b981",
+                amber: "#f59e0b",
+                rose: "#f43f5e",
+                purple: "#8b5cf6",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        background-color: #090d16;
+        color: #e2e8f0;
+        font-family: "Inter", sans-serif;
+        overflow-x: hidden;
+      }
+      /* Scrollbar estilizada de laboratorio */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0f172a;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #334155;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #475569;
+      }
+
+      /* Sliders personalizados */
+      input[type="range"] {
+        -webkit-appearance: none;
+        background: #1e293b;
+        height: 6px;
+        border-radius: 3px;
+        outline: none;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #3b82f6;
+        cursor: pointer;
+        border: 2px solid #0f172a;
+        box-shadow: 0 0 8px rgba(59, 130, 246, 0.6);
+        transition: transform 0.1s ease;
+      }
+      input[type="range"]::-webkit-slider-thumb:hover {
+        transform: scale(1.15);
+        background: #60a5fa;
+      }
+      .katex-display {
+        margin: 0.4em 0 !important;
+        overflow-x: auto;
+        overflow-y: hidden;
+      }
+      .katex {
+        font-size: 1.02em;
+      }
+      .glass-panel {
+        background: rgba(15, 23, 42, 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(51, 65, 85, 0.6);
+      }
+    </style>
+  </head>
+  <body
+    class="min-h-screen flex flex-col selection:bg-blue-500 selection:text-white"
+  >
+    <!-- BARRA SUPERIOR DE NAVEGACIÓN Y PRESETS -->
+    <header
+      class="sticky top-0 z-40 glass-panel border-b border-slate-800 px-4 py-2.5 shadow-xl"
+    >
+      <div
+        class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3"
+      >
+        <!-- Logo e Identidad -->
+        <div class="flex items-center gap-3">
+          <div
+            class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-500/20"
+          >
+            <svg
+              class="w-6 h-6 text-white"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13 10V3L4 14h7v7l9-11h-7z"
+              />
+            </svg>
+          </div>
+          <div>
+            <h1
+              class="text-lg font-bold tracking-tight text-white flex items-center gap-2"
+            >
+              FisLab <span class="text-cyan-400">Newton</span>
+              <span
+                class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30"
+                >v2.4 SI</span
+              >
+            </h1>
+            <p class="text-xs text-slate-400 hidden sm:block">
+              Laboratorio Interactivo de Cinemática, Dinámica y Energía
+            </p>
+          </div>
+        </div>
+
+        <!-- Selector de Banco de Presets Universitarios y Guardado -->
+        <div
+          class="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end"
+        >
+          <div
+            class="relative flex items-center bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 shadow-inner max-w-full sm:max-w-md"
+          >
+            <span
+              class="text-xs font-semibold text-cyan-400 mr-2 whitespace-nowrap"
+              >📚 Presets UD1-UD3:</span
+            >
+            <select
+              id="presetSelector"
+              class="bg-transparent text-xs text-slate-200 font-medium focus:outline-none w-full truncate cursor-pointer pr-4"
+            >
+              <option value="" class="bg-slate-900">
+                -- Seleccionar Problema Universitario --
+              </option>
+            </select>
+          </div>
+          <button
+            id="btnSaveConfig"
+            title="Guardar configuración actual en el navegador"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium flex items-center gap-1.5 transition shadow"
+          >
+            <span>💾</span> <span class="hidden md:inline">Guardar</span>
+          </button>
+          <button
+            id="btnToggleTheoryModal"
+            title="Ver Formulario Completo del Temario"
+            class="px-3 py-1.5 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/40 text-xs font-medium flex items-center gap-1.5 transition"
+          >
+            <span>📐</span> <span class="hidden md:inline">Formulario</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- NAVEGACIÓN POR MÓDULOS (5 MÓDULOS) -->
+      <nav
+        class="max-w-[1600px] mx-auto mt-2.5 pt-2 border-t border-slate-800/80 flex overflow-x-auto gap-1.5 pb-1 no-scrollbar"
+        id="moduleNav"
+      >
+        <button
+          data-module="A"
+          class="mod-tab active px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition whitespace-nowrap bg-blue-600 text-white shadow-md shadow-blue-600/20"
+        >
+          <span>🚀</span> A. Cinemática
+        </button>
+        <button
+          data-module="B"
+          class="mod-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition whitespace-nowrap bg-slate-800/70 text-slate-300 hover:bg-slate-800"
+        >
+          <span>⚖️</span> B. Dinámica y Leyes de Newton
+        </button>
+        <button
+          data-module="C"
+          class="mod-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition whitespace-nowrap bg-slate-800/70 text-slate-300 hover:bg-slate-800"
+        >
+          <span>⚡</span> C. Trabajo, Energía y Potencia
+        </button>
+        <button
+          data-module="D"
+          class="mod-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition whitespace-nowrap bg-slate-800/70 text-slate-300 hover:bg-slate-800"
+        >
+          <span>🌀</span> D. Sistemas Elásticos y Muelles
+        </button>
+        <button
+          data-module="E"
+          class="mod-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition whitespace-nowrap bg-slate-800/70 text-slate-300 hover:bg-slate-800 border border-cyan-500/30"
+        >
+          <span>ƒ(t)</span> E. Movimiento por Funciones x(t), v(t), a(t)
+        </button>
+      </nav>
+    </header>
+
+    <!-- BANNER DE ENUNCIADO DE PRESET ACTIVO (Colapsable) -->
+    <div
+      id="presetBanner"
+      class="hidden bg-gradient-to-r from-blue-950/90 via-slate-900 to-cyan-950/90 border-b border-blue-500/30 px-4 py-2.5"
+    >
+      <div
+        class="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2"
+      >
+        <div class="flex items-start gap-2.5">
+          <span
+            class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono text-[11px] font-bold border border-cyan-500/30 mt-0.5"
+            >EJERCICIO</span
+          >
+          <div>
+            <h2 id="presetTitle" class="text-xs font-bold text-white"></h2>
+            <p id="presetDesc" class="text-xs text-slate-300 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 self-end sm:self-center">
+          <span
+            id="presetExpected"
+            class="text-[11px] font-mono bg-emerald-950/80 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-lg"
+          ></span>
+          <button
+            id="btnCloseBanner"
+            class="text-slate-400 hover:text-white text-xs px-2 py-1"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL DE TRABAJO (3 COLUMNAS EN DESKTOP, RESPONSIVE EN MÓVIL) -->
+    <main
+      class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"
+    >
+      <!-- COLUMNA IZQUIERDA (3 cols): SUBMÓDULOS Y PARÁMETROS FÍSICOS -->
+      <aside class="lg:col-span-3 flex flex-col gap-3">
+        <!-- Selector de Escenario / Submódulo -->
+        <div class="glass-panel rounded-2xl p-3.5 shadow-lg">
+          <div class="flex items-center justify-between mb-2.5">
+            <span
+              class="text-xs font-bold uppercase tracking-wider text-slate-400"
+              >Experimento / Modelo</span
+            >
+            <span
+              id="moduleBadge"
+              class="text-[11px] font-mono text-cyan-400 bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-500/30"
+              >Módulo A</span
+            >
+          </div>
+          <div id="subModuleSelector" class="grid grid-cols-1 gap-1.5">
+            <!-- Botones generados dinámicamente -->
+          </div>
+        </div>
+
+        <!-- Panel de Parámetros Físicos (Sliders + Inputs Numéricos) -->
+        <div class="glass-panel rounded-2xl p-3.5 shadow-lg">
+          <div
+            class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800"
+          >
+            <h3
+              class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5"
+            >
+              <span>🎛️</span> Parámetros (SI)
+            </h3>
+            <button
+              id="btnResetParams"
+              class="text-[11px] text-blue-400 hover:text-blue-300 underline"
+            >
+              Restaurar
+            </button>
+          </div>
+
+          <!-- Selector rápido de materiales (Visible en Dinámica con rozamiento) -->
+          <div
+            id="materialSelectorContainer"
+            class="hidden mb-3 p-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80"
+          >
+            <label class="block text-[11px] font-semibold text-amber-400 mb-1"
+              >Tabla 5.1 — Superficies en contacto:</label
+            >
+            <select
+              id="materialPreset"
+              class="w-full bg-slate-800 text-xs text-slate-200 rounded-lg px-2 py-1.5 border border-slate-600 focus:outline-none"
+            >
+              <option value="custom">Personalizado (Manual)</option>
+              <option value="0.74,0.57">
+                Acero sobre acero (μs=0.74, μk=0.57)
+              </option>
+              <option value="1.0,0.8">
+                Hule sobre concreto (μs=1.00, μk=0.80)
+              </option>
+              <option value="0.61,0.47">
+                Aluminio sobre acero (μs=0.61, μk=0.47)
+              </option>
+              <option value="0.40,0.20">
+                Madera sobre madera (μs=0.40, μk=0.20)
+              </option>
+              <option value="0.14,0.10">
+                Madera encerada / nieve (μs=0.14, μk=0.10)
+              </option>
+              <option value="0.10,0.03">
+                Hielo sobre hielo (μs=0.10, μk=0.03)
+              </option>
+              <option value="0.04,0.04">
+                Teflón sobre teflón (μs=0.04, μk=0.04)
+              </option>
+              <option value="0.0,0.0">
+                Superficie ideal lisa (μs=0, μk=0)
+              </option>
+            </select>
+          </div>
+
+          <!-- Controles específicos para Módulo E (Funciones Matemáticas) -->
+          <div id="functionEditorContainer" class="hidden mb-3 space-y-2.5">
+            <div
+              class="p-2.5 rounded-xl bg-slate-900/90 border border-cyan-500/30"
+            >
+              <label class="block text-[11px] font-semibold text-cyan-300 mb-1"
+                >Magnitud de entrada definida:</label
+              >
+              <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-lg">
+                <button
+                  type="button"
+                  data-fn-type="x"
+                  class="fn-type-btn active py-1 text-xs font-mono font-bold rounded bg-cyan-600 text-white"
+                >
+                  x(t)
+                </button>
+                <button
+                  type="button"
+                  data-fn-type="v"
+                  class="fn-type-btn py-1 text-xs font-mono font-bold rounded text-slate-400 hover:text-white"
+                >
+                  v(t)
+                </button>
+                <button
+                  type="button"
+                  data-fn-type="a"
+                  class="fn-type-btn py-1 text-xs font-mono font-bold rounded text-slate-400 hover:text-white"
+                >
+                  a(t)
+                </button>
+              </div>
+              <label
+                id="fnInputLabel"
+                class="block text-[11px] text-slate-400 mt-2 mb-1"
+                >Expresión simbólica en función de
+                <code class="text-cyan-300">t</code>:</label
+              >
+              <div class="flex gap-1.5">
+                <input
+                  id="fnExpressionInput"
+                  type="text"
+                  value="2*t^2 + 3*t + 1"
+                  placeholder="Ej: 2*t^2 + 3*t + 1"
+                  class="flex-1 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none"
+                />
+                <button
+                  id="btnApplyFunction"
+                  class="px-2.5 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold rounded-lg transition"
+                >
+                  Aplicar
+                </button>
+              </div>
+              <div class="mt-2 flex flex-wrap gap-1">
+                <button
+                  type="button"
+                  class="fn-quick px-1.5 py-0.5 text-[10px] font-mono bg-slate-800 hover:bg-slate-700 rounded text-slate-300"
+                  data-expr="2*t^2 + 3*t + 1"
+                >
+                  2t²+3t+1
+                </button>
+                <button
+                  type="button"
+                  class="fn-quick px-1.5 py-0.5 text-[10px] font-mono bg-slate-800 hover:bg-slate-700 rounded text-slate-300"
+                  data-expr="t^3 - 6*t^2 + 9*t"
+                >
+                  t³-6t²+9t
+                </button>
+                <button
+                  type="button"
+                  class="fn-quick px-1.5 py-0.5 text-[10px] font-mono bg-slate-800 hover:bg-slate-700 rounded text-slate-300"
+                  data-expr="4*sin(2*t)"
+                >
+                  4·sin(2t)
+                </button>
+                <button
+                  type="button"
+                  class="fn-quick px-1.5 py-0.5 text-[10px] font-mono bg-slate-800 hover:bg-slate-700 rounded text-slate-300"
+                  data-expr="10*(1 - e^(-0.5*t))"
+                >
+                  10(1-e⁻⁰·⁵ᵗ)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contenedor dinámico de Sliders e Inputs -->
+          <div id="paramsContainer" class="space-y-3">
+            <!-- Generado dinámicamente por JS -->
+          </div>
+
+          <!-- Alertas de Validación Física -->
+          <div
+            id="physicsAlertBox"
+            class="hidden mt-3 p-2.5 rounded-xl bg-amber-950/70 border border-amber-500/40 text-amber-200 text-xs flex items-start gap-2"
+          >
+            <span class="text-base leading-none">⚠️</span>
+            <span id="physicsAlertText" class="leading-relaxed"></span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- COLUMNA CENTRAL (5 cols): SIMULACIÓN VISUAL CANVAS + TELEMETRÍA + GRÁFICAS -->
+      <section class="lg:col-span-5 flex flex-col gap-3">
+        <!-- Tarjeta de Canvas de Simulación Física -->
+        <div
+          class="glass-panel rounded-2xl overflow-hidden shadow-xl flex flex-col"
+        >
+          <!-- Barra de estado superior del Canvas -->
+          <div
+            class="px-3.5 py-2 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2"
+          >
+            <div class="flex items-center gap-2">
+              <span
+                id="simStatusDot"
+                class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"
+              ></span>
+              <span id="simCanvasTitle" class="text-xs font-bold text-slate-200"
+                >Simulación en Tiempo Real</span
+              >
+            </div>
+            <div class="flex items-center gap-2">
+              <label
+                class="flex items-center gap-1 text-[11px] text-slate-400 cursor-pointer"
+              >
+                <input
+                  id="chkShowVectors"
+                  type="checkbox"
+                  checked
+                  class="rounded bg-slate-800 border-slate-600 text-blue-500"
+                />
+                <span>Vectores</span>
+              </label>
+              <label
+                class="flex items-center gap-1 text-[11px] text-slate-400 cursor-pointer"
+              >
+                <input
+                  id="chkShowFBD"
+                  type="checkbox"
+                  checked
+                  class="rounded bg-slate-800 border-slate-600 text-blue-500"
+                />
+                <span>DCL / Cotas</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Lienzo Canvas Responsive -->
+          <div
+            id="canvasWrapper"
+            class="relative w-full h-[310px] sm:h-[350px] bg-[#070b14] select-none"
+          >
+            <canvas id="simCanvas" class="w-full h-full block"></canvas>
+            <!-- Leyenda de vectores superpuesta -->
+            <div
+              id="vectorLegend"
+              class="absolute bottom-2 left-2 right-2 flex flex-wrap gap-x-3 gap-y-1 px-2.5 py-1.5 rounded-lg bg-slate-950/80 border border-slate-800/80 text-[10px] font-mono pointer-events-none"
+            >
+              <!-- Llenado dinámicamente -->
+            </div>
+          </div>
+
+          <!-- Barra de Controles de Reproducción Temporal -->
+          <div
+            class="p-3 bg-slate-900/95 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2"
+          >
+            <div class="flex items-center gap-1.5">
+              <button
+                id="btnPlayPause"
+                class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition shadow shadow-emerald-600/20"
+              >
+                <span id="playPauseIcon">⏸</span>
+                <span id="playPauseText">Pausar</span>
+              </button>
+              <button
+                id="btnStep"
+                title="Avanzar un paso Δt = 0.05 s"
+                class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-mono font-semibold transition"
+              >
+                ⏭ +Δt
+              </button>
+              <button
+                id="btnResetSim"
+                title="Reiniciar a t = 0 s"
+                class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition"
+              >
+                ↺ Reiniciar
+              </button>
+            </div>
+
+            <!-- Velocidad de reproducción y reloj -->
+            <div class="flex items-center gap-2">
+              <div
+                class="flex items-center bg-slate-950 rounded-lg p-0.5 border border-slate-800"
+              >
+                <button
+                  data-speed="0.25"
+                  class="speed-btn px-1.5 py-0.5 text-[10px] font-mono rounded text-slate-400 hover:text-white"
+                >
+                  0.25x
+                </button>
+                <button
+                  data-speed="0.5"
+                  class="speed-btn px-1.5 py-0.5 text-[10px] font-mono rounded text-slate-400 hover:text-white"
+                >
+                  0.5x
+                </button>
+                <button
+                  data-speed="1"
+                  class="speed-btn active px-1.5 py-0.5 text-[10px] font-mono rounded bg-blue-600 text-white"
+                >
+                  1x
+                </button>
+                <button
+                  data-speed="2"
+                  class="speed-btn px-1.5 py-0.5 text-[10px] font-mono rounded text-slate-400 hover:text-white"
+                >
+                  2x
+                </button>
+              </div>
+              <div
+                class="px-2.5 py-1 rounded-lg bg-slate-950 border border-cyan-500/30 font-mono text-xs text-cyan-300 font-bold"
+              >
+                t = <span id="hudTime">0.00</span> s
+              </div>
+            </div>
+          </div>
+
+          <!-- Telemetría Numérica Instantánea -->
+          <div
+            id="telemetryGrid"
+            class="grid grid-cols-2 sm:grid-cols-4 gap-px bg-slate-800 border-t border-slate-800"
+          >
+            <!-- Celdas generadas dinámicamente -->
+          </div>
+        </div>
+
+        <!-- Tarjeta de Gráficas Dinámicas Sincronizadas -->
+        <div class="glass-panel rounded-2xl p-3.5 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span
+                class="text-xs font-bold uppercase tracking-wider text-slate-300"
+                >📈 Gráficas Temporales</span
+              >
+              <span class="text-[10px] text-slate-400 hidden sm:inline"
+                >(Haz clic o arrastra para inspeccionar t)</span
+              >
+            </div>
+            <div
+              id="chartSelectorTabs"
+              class="flex gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800"
+            >
+              <!-- Pestañas de gráficas según módulo -->
+            </div>
+          </div>
+          <div
+            id="chartsContainer"
+            class="w-full h-[210px] relative bg-slate-950/70 rounded-xl border border-slate-800/80 overflow-hidden"
+          >
+            <canvas
+              id="graphCanvas"
+              class="w-full h-full block cursor-crosshair"
+            ></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMNA DERECHA (4 cols): PANEL DE ECUACIONES Y DESARROLLO MATEMÁTICO EN TIEMPO REAL -->
+      <section class="lg:col-span-4 flex flex-col gap-3">
+        <div
+          class="glass-panel rounded-2xl p-4 shadow-xl border border-blue-500/20"
+        >
+          <div
+            class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-800"
+          >
+            <div>
+              <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                <span class="text-cyan-400">∑</span> Desarrollo Matemático en
+                Tiempo Real
+              </h2>
+              <p class="text-[11px] text-slate-400">
+                Sincronizado con el motor físico (Sistema Internacional)
+              </p>
+            </div>
+            <span
+              class="px-2 py-0.5 rounded bg-blue-500/10 text-blue-300 border border-blue-500/30 text-[10px] font-mono"
+              >LaTeX Live</span
+            >
+          </div>
+
+          <!-- Bloque A: Fórmula Teórica -->
+          <div
+            class="mb-3 rounded-xl bg-slate-900/90 border border-slate-800 overflow-hidden"
+          >
+            <button
+              type="button"
+              class="accordion-btn w-full px-3 py-2 flex items-center justify-between text-left bg-slate-800/40 hover:bg-slate-800/70 transition"
+              data-target="mathBlockA"
+            >
+              <span
+                class="text-xs font-bold text-cyan-400 flex items-center gap-1.5"
+              >
+                <span
+                  class="w-5 h-5 rounded-md bg-cyan-500/20 text-cyan-300 flex items-center justify-center font-mono text-[11px]"
+                  >A</span
+                >
+                Fórmula Teórica y Condiciones
+              </span>
+              <span class="text-slate-400 text-xs">▾</span>
+            </button>
+            <div id="mathBlockA" class="p-3 text-xs text-slate-200 space-y-1.5">
+              <div id="latexTheory" class="overflow-x-auto py-1"></div>
+              <p
+                id="theoryConditions"
+                class="text-[11px] text-slate-400 italic border-t border-slate-800/80 pt-1.5"
+              ></p>
+            </div>
+          </div>
+
+          <!-- Bloque B: Sustitución de Datos -->
+          <div
+            class="mb-3 rounded-xl bg-slate-900/90 border border-slate-800 overflow-hidden"
+          >
+            <button
+              type="button"
+              class="accordion-btn w-full px-3 py-2 flex items-center justify-between text-left bg-slate-800/40 hover:bg-slate-800/70 transition"
+              data-target="mathBlockB"
+            >
+              <span
+                class="text-xs font-bold text-amber-400 flex items-center gap-1.5"
+              >
+                <span
+                  class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-300 flex items-center justify-center font-mono text-[11px]"
+                  >B</span
+                >
+                Sustitución de Datos Actuales
+              </span>
+              <span class="text-slate-400 text-xs">▾</span>
+            </button>
+            <div id="mathBlockB" class="p-3 text-xs text-slate-200">
+              <div id="latexSubstitution" class="overflow-x-auto py-1"></div>
+            </div>
+          </div>
+
+          <!-- Bloque C: Resultado Numérico en SI -->
+          <div
+            class="mb-3 rounded-xl bg-emerald-950/25 border border-emerald-500/30 overflow-hidden"
+          >
+            <button
+              type="button"
+              class="accordion-btn w-full px-3 py-2 flex items-center justify-between text-left bg-emerald-950/40 hover:bg-emerald-950/60 transition"
+              data-target="mathBlockC"
+            >
+              <span
+                class="text-xs font-bold text-emerald-400 flex items-center gap-1.5"
+              >
+                <span
+                  class="w-5 h-5 rounded-md bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-mono text-[11px]"
+                  >C</span
+                >
+                Resultado (Unidades SI)
+              </span>
+              <span class="text-emerald-400 text-xs">▾</span>
+            </button>
+            <div id="mathBlockC" class="p-3 text-xs text-emerald-100">
+              <div
+                id="latexResult"
+                class="overflow-x-auto py-1 font-semibold"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Bloque D: Interpretación Física -->
+          <div
+            class="rounded-xl bg-blue-950/25 border border-blue-500/30 overflow-hidden"
+          >
+            <button
+              type="button"
+              class="accordion-btn w-full px-3 py-2 flex items-center justify-between text-left bg-blue-950/40 hover:bg-blue-950/60 transition"
+              data-target="mathBlockD"
+            >
+              <span
+                class="text-xs font-bold text-blue-300 flex items-center gap-1.5"
+              >
+                <span
+                  class="w-5 h-5 rounded-md bg-blue-500/20 text-blue-300 flex items-center justify-center font-mono text-[11px]"
+                  >D</span
+                >
+                Interpretación Física
+              </span>
+              <span class="text-blue-300 text-xs">▾</span>
+            </button>
+            <div
+              id="mathBlockD"
+              class="p-3 text-xs text-slate-200 leading-relaxed"
+            >
+              <p id="physicalInterpretation"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL DE FORMULARIO UNIVERSITARIO COMPLETO (UD1-UD3) -->
+    <div
+      id="theoryModal"
+      class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl"
+      >
+        <div
+          class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between"
+        >
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <span>📐</span> Compendio de Ecuaciones — Cinemática, Dinámica y
+            Energía (UD1–UD3)
+          </h3>
+          <button
+            id="btnCloseTheoryModal"
+            class="text-slate-400 hover:text-white text-lg px-2"
+          >
+            ✕
+          </button>
+        </div>
+        <div
+          id="theoryModalBody"
+          class="p-5 overflow-y-auto space-y-5 text-xs text-slate-300"
+        >
+          <!-- Renderizado con KaTeX al abrir -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN -->
+    <div
+      id="toastNotification"
+      class="fixed bottom-4 right-4 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-800 border border-cyan-500/50 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-medium flex items-center gap-2"
+    >
+      <span id="toastIcon">✅</span>
+      <span id="toastMsg">Configuración guardada</span>
+    </div>
+
+    <!-- ARQUITECTURA MODULAR DE LA APLICACIÓN -->
+    <script>
+      /**
+       * ============================================================================
+       * ARQUITECTURA DE FISLAB NEWTON:
+       * 1. SymbolicMathEngine: Parser de expresiones, derivación simbólica,
+       *    integración analítica/numérica (Simpson/RK4) y formateador LaTeX.
+       * 2. PhysicsEngine: Modelos físicos rigurosos en SI para los 5 módulos.
+       * 3. PresetLibrary: Banco de ejercicios universitarios UD1-UD3 y almacenamiento.
+       * 4. VisualizationSystem: Renderizado 2D Canvas de laboratorio + DCL + Gráficas.
+       * 5. UIController: Gestión reactiva de eventos, controles, KaTeX y sincronización.
+       * ============================================================================
+       */
+
+      /* --------------------------------------------------------------------------
+       * 1. MOTOR MATEMÁTICO Y SIMBÓLICO (SymbolicMathEngine)
+       * -------------------------------------------------------------------------- */
+      const SymbolicMathEngine = (() => {
+        const CONSTANTS = { pi: Math.PI, e: Math.E };
+        const FUNCS = ["sin", "cos", "tan", "exp", "ln", "log", "sqrt", "abs"];
+
+        // Tokenizador con soporte de multiplicación implícita (2t, 3sin(t), t(t+1), etc.)
+        function tokenize(exprStr) {
+          const s = exprStr.trim().toLowerCase();
+          if (!s) throw new Error("Expresión vacía");
+          const raw = [];
+          let i = 0;
+          while (i < s.length) {
+            const ch = s[i];
+            if (/\s/.test(ch)) {
+              i++;
+              continue;
+            }
+            if (/[0-9.]/.test(ch)) {
+              let num = "";
+              while (i < s.length && /[0-9.]/.test(s[i])) num += s[i++];
+              if (isNaN(Number(num)))
+                throw new Error(`Número inválido: ${num}`);
+              raw.push({ type: "num", val: Number(num) });
+              continue;
+            }
+            if (/[a-z]/.test(ch)) {
+              let id = "";
+              while (i < s.length && /[a-z]/.test(s[i])) id += s[i++];
+              if (id === "t") raw.push({ type: "var", val: "t" });
+              else if (id in CONSTANTS) raw.push({ type: "const", val: id });
+              else if (FUNCS.includes(id)) raw.push({ type: "func", val: id });
+              else throw new Error(`Identificador no reconocido: "${id}"`);
+              continue;
+            }
+            if ("+-*/^()".includes(ch)) {
+              raw.push({ type: ch === "(" || ch === ")" ? ch : "op", val: ch });
+              i++;
+              continue;
+            }
+            throw new Error(`Carácter no permitido: "${ch}"`);
+          }
+          // Insertar '*' implícito donde corresponda
+          const tokens = [];
+          const isLeftAtom = (tk) =>
+            tk &&
+            (tk.type === "num" ||
+              tk.type === "var" ||
+              tk.type === "const" ||
+              tk.type === ")");
+          const isRightAtom = (tk) =>
+            tk &&
+            (tk.type === "num" ||
+              tk.type === "var" ||
+              tk.type === "const" ||
+              tk.type === "func" ||
+              tk.type === "(");
+          for (let k = 0; k < raw.length; k++) {
+            if (k > 0 && isLeftAtom(raw[k - 1]) && isRightAtom(raw[k])) {
+              tokens.push({ type: "op", val: "*" });
+            }
+            tokens.push(raw[k]);
+          }
+          return tokens;
+        }
+
+        // Parser descendente recursivo -> AST
+        function parseAST(exprStr) {
+          const tokens = tokenize(exprStr);
+          let pos = 0;
+          const peek = () => tokens[pos];
+          const consume = () => tokens[pos++];
+
+          function parseExpr() {
+            let node = parseTerm();
+            while (
+              peek() &&
+              peek().type === "op" &&
+              (peek().val === "+" || peek().val === "-")
+            ) {
+              const op = consume().val;
+              node = { type: "bin", op, left: node, right: parseTerm() };
+            }
+            return node;
+          }
+          function parseTerm() {
+            let node = parseFactor();
+            while (
+              peek() &&
+              peek().type === "op" &&
+              (peek().val === "*" || peek().val === "/")
+            ) {
+              const op = consume().val;
+              node = { type: "bin", op, left: node, right: parseFactor() };
+            }
+            return node;
+          }
+          function parseFactor() {
+            let node = parseUnary();
+            if (peek() && peek().type === "op" && peek().val === "^") {
+              consume();
+              node = { type: "bin", op: "^", left: node, right: parseFactor() };
+            }
+            return node;
+          }
+          function parseUnary() {
+            if (
+              peek() &&
+              peek().type === "op" &&
+              (peek().val === "+" || peek().val === "-")
+            ) {
+              const op = consume().val;
+              const arg = parseUnary();
+              return op === "-" ? { type: "neg", arg } : arg;
+            }
+            return parsePrimary();
+          }
+          function parsePrimary() {
+            const tk = peek();
+            if (!tk) throw new Error("Fin inesperado de la expresión");
+            if (tk.type === "num" || tk.type === "var" || tk.type === "const") {
+              consume();
+              return tk;
+            }
+            if (tk.type === "func") {
+              consume();
+              if (!peek() || peek().type !== "(")
+                throw new Error(`Se esperaba '(' después de ${tk.val}`);
+              consume();
+              const arg = parseExpr();
+              if (!peek() || peek().type !== ")")
+                throw new Error(`Falta ')' para ${tk.val}`);
+              consume();
+              return { type: "call", name: tk.val, arg };
+            }
+            if (tk.type === "(") {
+              consume();
+              const inner = parseExpr();
+              if (!peek() || peek().type !== ")")
+                throw new Error("Falta paréntesis de cierre ')'");
+              consume();
+              return inner;
+            }
+            throw new Error(`Token inesperado: ${tk.val}`);
+          }
+
+          const ast = parseExpr();
+          if (pos < tokens.length)
+            throw new Error(
+              `Sintaxis inesperada cerca de "${tokens[pos].val}"`,
+            );
+          return ast;
+        }
+
+        // Compila expresión validada a función JS segura
+        function compileExpression(exprStr) {
+          try {
+            const ast = parseAST(exprStr);
+            const toJS = (n) => {
+              if (n.type === "num") return String(n.val);
+              if (n.type === "var") return "t";
+              if (n.type === "const")
+                return n.val === "pi" ? "Math.PI" : "Math.E";
+              if (n.type === "neg") return `(-(${toJS(n.arg)}))`;
+              if (n.type === "call") {
+                const fnMap = {
+                  sin: "Math.sin",
+                  cos: "Math.cos",
+                  tan: "Math.tan",
+                  exp: "Math.exp",
+                  ln: "Math.log",
+                  log: "Math.log10",
+                  sqrt: "Math.sqrt",
+                  abs: "Math.abs",
+                };
+                return `${fnMap[n.name]}(${toJS(n.arg)})`;
+              }
+              if (n.type === "bin") {
+                const op = n.op === "^" ? "**" : n.op;
+                return `(${toJS(n.left)} ${op} ${toJS(n.right)})`;
+              }
+            };
+            const fn = new Function("t", `return ${toJS(ast)};`);
+            const testVal = fn(1.0);
+            if (typeof testVal !== "number" || Number.isNaN(testVal)) {
+              throw new Error("Resultado no numérico en t = 1");
+            }
+            return { fn, ast, error: null };
+          } catch (e) {
+            return { fn: null, ast: null, error: e.message };
+          }
+        }
+
+        const N = (val) => ({ type: "num", val });
+        const isNum = (n, v = null) =>
+          n && n.type === "num" && (v === null || Math.abs(n.val - v) < 1e-12);
+        const isConst = (n) => n && (n.type === "num" || n.type === "const");
+
+        // Simplificador algebraico para AST
+        function simplify(n) {
+          if (!n || n.type === "num" || n.type === "var" || n.type === "const")
+            return n;
+          if (n.type === "neg") {
+            const a = simplify(n.arg);
+            if (isNum(a, 0)) return N(0);
+            if (a.type === "num") return N(-a.val);
+            if (a.type === "neg") return a.arg;
+            return { type: "neg", arg: a };
+          }
+          if (n.type === "call")
+            return { type: "call", name: n.name, arg: simplify(n.arg) };
+          if (n.type === "bin") {
+            const l = simplify(n.left),
+              r = simplify(n.right);
+            if (l.type === "num" && r.type === "num") {
+              if (n.op === "+") return N(l.val + r.val);
+              if (n.op === "-") return N(l.val - r.val);
+              if (n.op === "*") return N(l.val * r.val);
+              if (n.op === "/" && r.val !== 0) return N(l.val / r.val);
+              if (n.op === "^") return N(Math.pow(l.val, r.val));
+            }
+            if (n.op === "+") {
+              if (isNum(l, 0)) return r;
+              if (isNum(r, 0)) return l;
+              if (r.type === "neg")
+                return simplify({
+                  type: "bin",
+                  op: "-",
+                  left: l,
+                  right: r.arg,
+                });
+              if (r.type === "num" && r.val < 0)
+                return { type: "bin", op: "-", left: l, right: N(-r.val) };
+            }
+            if (n.op === "-") {
+              if (isNum(r, 0)) return l;
+              if (isNum(l, 0)) return simplify({ type: "neg", arg: r });
+              if (r.type === "neg")
+                return simplify({
+                  type: "bin",
+                  op: "+",
+                  left: l,
+                  right: r.arg,
+                });
+            }
+            if (n.op === "*") {
+              if (isNum(l, 0) || isNum(r, 0)) return N(0);
+              if (isNum(l, 1)) return r;
+              if (isNum(r, 1)) return l;
+              if (isNum(l, -1)) return simplify({ type: "neg", arg: r });
+              if (isNum(r, -1)) return simplify({ type: "neg", arg: l });
+              if (r.type === "num" && l.type !== "num")
+                return simplify({ type: "bin", op: "*", left: r, right: l });
+              if (
+                l.type === "num" &&
+                r.type === "bin" &&
+                r.op === "*" &&
+                r.left.type === "num"
+              ) {
+                return simplify({
+                  type: "bin",
+                  op: "*",
+                  left: N(l.val * r.left.val),
+                  right: r.right,
+                });
+              }
+              if (l.type === "num" && r.type === "neg") {
+                return simplify({
+                  type: "bin",
+                  op: "*",
+                  left: N(-l.val),
+                  right: r.arg,
+                });
+              }
+            }
+            if (n.op === "/") {
+              if (isNum(l, 0)) return N(0);
+              if (isNum(r, 1)) return l;
+            }
+            if (n.op === "^") {
+              if (isNum(r, 0)) return N(1);
+              if (isNum(r, 1)) return l;
+              if (isNum(l, 0)) return N(0);
+            }
+            return { type: "bin", op: n.op, left: l, right: r };
+          }
+          return n;
+        }
+
+        // Derivación simbólica exacta sobre AST
+        function diffAST(n) {
+          if (n.type === "num" || n.type === "const") return N(0);
+          if (n.type === "var") return N(1);
+          if (n.type === "neg")
+            return simplify({ type: "neg", arg: diffAST(n.arg) });
+          if (n.type === "bin") {
+            const u = n.left,
+              v = n.right;
+            if (n.op === "+" || n.op === "-") {
+              return simplify({
+                type: "bin",
+                op: n.op,
+                left: diffAST(u),
+                right: diffAST(v),
+              });
+            }
+            if (n.op === "*") {
+              return simplify({
+                type: "bin",
+                op: "+",
+                left: { type: "bin", op: "*", left: diffAST(u), right: v },
+                right: { type: "bin", op: "*", left: u, right: diffAST(v) },
+              });
+            }
+            if (n.op === "/") {
+              return simplify({
+                type: "bin",
+                op: "/",
+                left: {
+                  type: "bin",
+                  op: "-",
+                  left: { type: "bin", op: "*", left: diffAST(u), right: v },
+                  right: { type: "bin", op: "*", left: u, right: diffAST(v) },
+                },
+                right: { type: "bin", op: "^", left: v, right: N(2) },
+              });
+            }
+            if (n.op === "^") {
+              if (isConst(v)) {
+                const cMinus1 =
+                  v.type === "num"
+                    ? N(v.val - 1)
+                    : { type: "bin", op: "-", left: v, right: N(1) };
+                return simplify({
+                  type: "bin",
+                  op: "*",
+                  left: {
+                    type: "bin",
+                    op: "*",
+                    left: v,
+                    right: { type: "bin", op: "^", left: u, right: cMinus1 },
+                  },
+                  right: diffAST(u),
+                });
+              }
+              if (u.type === "const" && u.val === "e") {
+                return simplify({
+                  type: "bin",
+                  op: "*",
+                  left: n,
+                  right: diffAST(v),
+                });
+              }
+              if (isConst(u)) {
+                return simplify({
+                  type: "bin",
+                  op: "*",
+                  left: {
+                    type: "bin",
+                    op: "*",
+                    left: n,
+                    right: { type: "call", name: "ln", arg: u },
+                  },
+                  right: diffAST(v),
+                });
+              }
+            }
+          }
+          if (n.type === "call") {
+            const u = n.arg;
+            const du = diffAST(u);
+            if (n.name === "sin")
+              return simplify({
+                type: "bin",
+                op: "*",
+                left: { type: "call", name: "cos", arg: u },
+                right: du,
+              });
+            if (n.name === "cos")
+              return simplify({
+                type: "bin",
+                op: "*",
+                left: {
+                  type: "neg",
+                  arg: { type: "call", name: "sin", arg: u },
+                },
+                right: du,
+              });
+            if (n.name === "tan")
+              return simplify({
+                type: "bin",
+                op: "/",
+                left: du,
+                right: {
+                  type: "bin",
+                  op: "^",
+                  left: { type: "call", name: "cos", arg: u },
+                  right: N(2),
+                },
+              });
+            if (n.name === "exp")
+              return simplify({ type: "bin", op: "*", left: n, right: du });
+            if (n.name === "ln")
+              return simplify({ type: "bin", op: "/", left: du, right: u });
+            if (n.name === "sqrt")
+              return simplify({
+                type: "bin",
+                op: "/",
+                left: du,
+                right: { type: "bin", op: "*", left: N(2), right: n },
+              });
+          }
+          return { type: "call", name: "d_dt", arg: n };
+        }
+
+        function astToLatex(n, parentPrec = 0) {
+          if (!n) return "";
+          const fmtNum = (v) =>
+            Number.isInteger(v) ? String(v) : Number(v.toFixed(4)).toString();
+          if (n.type === "num") return fmtNum(n.val);
+          if (n.type === "var") return "t";
+          if (n.type === "const") return n.val === "pi" ? "\\pi" : "e";
+          if (n.type === "neg") {
+            const inner = astToLatex(n.arg, 3);
+            const s = `-${inner}`;
+            return parentPrec > 2 ? `(${s})` : s;
+          }
+          if (n.type === "call") {
+            if (n.name === "sqrt") return `\\sqrt{${astToLatex(n.arg, 0)}}`;
+            if (n.name === "abs")
+              return `\\left|${astToLatex(n.arg, 0)}\\right|`;
+            if (n.name === "exp") return `e^{${astToLatex(n.arg, 0)}}`;
+            if (n.name === "d_dt")
+              return `\\frac{d}{dt}\\left(${astToLatex(n.arg, 0)}\\right)`;
+            return `\\${n.name}\\left(${astToLatex(n.arg, 0)}\\right)`;
+          }
+          if (n.type === "bin") {
+            if (n.op === "/") {
+              return `\\frac{${astToLatex(n.left, 0)}}{${astToLatex(n.right, 0)}}`;
+            }
+            if (n.op === "^") {
+              const base = astToLatex(n.left, 4);
+              const exp = astToLatex(n.right, 0);
+              return `${base}^{${exp}}`;
+            }
+            const prec = n.op === "+" || n.op === "-" ? 1 : 2;
+            const l = astToLatex(n.left, prec);
+            const r = astToLatex(n.right, prec + (n.op === "-" ? 1 : 0));
+            let str = "";
+            if (n.op === "*") {
+              const omitDot =
+                (n.left.type === "num" || n.left.type === "var") &&
+                (n.right.type === "var" ||
+                  n.right.type === "const" ||
+                  n.right.type === "call" ||
+                  (n.right.type === "bin" &&
+                    n.right.op === "^" &&
+                    n.right.left.type === "var"));
+              str = omitDot ? `${l}${r}` : `${l} \\cdot ${r}`;
+            } else {
+              str = `${l} ${n.op} ${r}`;
+            }
+            return prec < parentPrec ? `(${str})` : str;
+          }
+          return "";
+        }
+
+        // Derivación numérica de alta precisión (Diferencias centrales orden 4)
+        function numDerivative(fn, t, h = 1e-5) {
+          return (
+            (-fn(t + 2 * h) + 8 * fn(t + h) - 8 * fn(t - h) + fn(t - 2 * h)) /
+            (12 * h)
+          );
+        }
+
+        // Segunda derivada numérica
+        function numSecondDerivative(fn, t, h = 1e-4) {
+          return (
+            (-fn(t + 2 * h) +
+              16 * fn(t + h) -
+              30 * fn(t) +
+              16 * fn(t - h) -
+              fn(t - 2 * h)) /
+            (12 * h * h)
+          );
+        }
+
+        // Integración definida mediante regla de Simpson compuesta
+        function numIntegral(fn, a, b, n = 200) {
+          if (Math.abs(b - a) < 1e-9) return 0;
+          const sign = b < a ? -1 : 1;
+          const start = Math.min(a, b);
+          const end = Math.max(a, b);
+          const h = (end - start) / n;
+          let sum = fn(start) + fn(end);
+          for (let i = 1; i < n; i++) {
+            const x = start + i * h;
+            sum += (i % 2 === 0 ? 2 : 4) * fn(x);
+          }
+          return sign * (h / 3) * sum;
+        }
+
+        // Derivación simbólica de primer y segundo orden usando AST
+        function symbolicDerivative(exprStr, order = 1) {
+          try {
+            let node = simplify(parseAST(exprStr));
+            for (let k = 0; k < order; k++) {
+              node = simplify(diffAST(node));
+            }
+            return astToLatex(node);
+          } catch (e) {
+            return order === 1
+              ? `\\frac{d}{dt}\\left(${toLatex(exprStr)}\\right)`
+              : `\\frac{d^2}{dt^2}\\left(${toLatex(exprStr)}\\right)`;
+          }
+        }
+
+        // Integración simbólica para polinomios y funciones elementales habituales
+        function symbolicIntegral(exprStr, constantName = "C") {
+          const clean = exprStr.replace(/\s+/g, "");
+          if (
+            /^[+-]?(\d*\.?\d*\*?t(\^\d+)?|\d+\.?\d*)([+-](\d*\.?\d*\*?t(\^\d+)?|\d+\.?\d*))*$/.test(
+              clean,
+            )
+          ) {
+            const terms = clean.match(/[+-]?[^+-]+/g) || [];
+            const iTerms = [];
+            for (let term of terms) {
+              let sign = term.startsWith("-") ? -1 : 1;
+              let body = term.replace(/^[+-]/, "");
+              let coef = 1,
+                pow = 0;
+              if (!body.includes("t")) {
+                coef = parseFloat(body);
+                pow = 0;
+              } else if (body.includes("^")) {
+                const parts = body.split("^");
+                pow = parseFloat(parts[1]);
+                const cPart = parts[0].replace(/\*?t/, "");
+                coef = cPart === "" ? 1 : parseFloat(cPart);
+              } else {
+                const cPart = body.replace(/\*?t/, "");
+                coef = cPart === "" ? 1 : parseFloat(cPart);
+                pow = 1;
+              }
+              const newPow = pow + 1;
+              const newCoef = (sign * coef) / newPow;
+              if (newCoef === 0) continue;
+              const signStr = newCoef > 0 && iTerms.length > 0 ? "+" : "";
+              const absCoef = Math.abs(newCoef);
+              const coefStr =
+                (newCoef < 0 ? "-" : signStr) +
+                (absCoef === 1 ? "" : Number(absCoef.toFixed(4)));
+              iTerms.push(
+                newPow === 1 ? `${coefStr}t` : `${coefStr}t^{${newPow}}`,
+              );
+            }
+            iTerms.push(`+ ${constantName}`);
+            return iTerms.join(" ");
+          }
+          // Reglas elementales trigonométricas y exponenciales
+          const trigSin = clean.match(
+            /^([+-]?\d*\.?\d*)\*?sin\(([+-]?\d*\.?\d*)\*?t\)$/,
+          );
+          if (trigSin) {
+            const A =
+              trigSin[1] === "" || trigSin[1] === "+"
+                ? 1
+                : trigSin[1] === "-"
+                  ? -1
+                  : parseFloat(trigSin[1]);
+            const w =
+              trigSin[2] === "" || trigSin[2] === "+"
+                ? 1
+                : trigSin[2] === "-"
+                  ? -1
+                  : parseFloat(trigSin[2]);
+            const k = Number((-A / w).toFixed(4));
+            return `${k}\\cos(${w}t) + ${constantName}`;
+          }
+          const trigCos = clean.match(
+            /^([+-]?\d*\.?\d*)\*?cos\(([+-]?\d*\.?\d*)\*?t\)$/,
+          );
+          if (trigCos) {
+            const A =
+              trigCos[1] === "" || trigCos[1] === "+"
+                ? 1
+                : trigCos[1] === "-"
+                  ? -1
+                  : parseFloat(trigCos[1]);
+            const w =
+              trigCos[2] === "" || trigCos[2] === "+"
+                ? 1
+                : trigCos[2] === "-"
+                  ? -1
+                  : parseFloat(trigCos[2]);
+            const k = Number((A / w).toFixed(4));
+            return `${k}\\sin(${w}t) + ${constantName}`;
+          }
+          return `\\int_0^t \\left(${toLatex(exprStr)}\\right) d\\tau + ${constantName}`;
+        }
+
+        function toLatex(exprStr) {
+          try {
+            return astToLatex(parseAST(exprStr));
+          } catch (e) {
+            return exprStr
+              .replace(/\*/g, "\\cdot ")
+              .replace(/sin/g, "\\sin")
+              .replace(/cos/g, "\\cos")
+              .replace(/tan/g, "\\tan")
+              .replace(/ln/g, "\\ln")
+              .replace(/sqrt\(([^)]+)\)/g, "\\sqrt{$1}")
+              .replace(/\^([0-9.-]+)/g, "^{$1}")
+              .replace(/\^\(([^)]+)\)/g, "^{$1}");
+          }
+        }
+
+        return {
+          compileExpression,
+          numDerivative,
+          numSecondDerivative,
+          numIntegral,
+          symbolicDerivative,
+          symbolicIntegral,
+          toLatex,
+        };
+      })();
+
+      /* --------------------------------------------------------------------------
+       * 2. MOTOR FÍSICO Y MODELOS ANALÍTICOS / NUMÉRICOS (PhysicsEngine)
+       * -------------------------------------------------------------------------- */
+      const PhysicsEngine = (() => {
+        // Definición completa de los 5 Módulos y sus Submódulos
+        const MODULES = {
+          A: {
+            name: "Cinemática",
+            submodules: {
+              mrua: {
+                title: "MRU y MRUA (Rectilíneo)",
+                desc: "Movimiento rectilíneo con velocidad o aceleración constante.",
+                params: [
+                  {
+                    id: "x0",
+                    label: "Posición inicial x₀",
+                    unit: "m",
+                    min: -20,
+                    max: 50,
+                    step: 0.5,
+                    default: 0,
+                  },
+                  {
+                    id: "v0",
+                    label: "Velocidad inicial v₀",
+                    unit: "m/s",
+                    min: -20,
+                    max: 40,
+                    step: 0.5,
+                    default: 5,
+                  },
+                  {
+                    id: "a",
+                    label: "Aceleración constante a",
+                    unit: "m/s²",
+                    min: -15,
+                    max: 15,
+                    step: 0.25,
+                    default: 2,
+                  },
+                  {
+                    id: "tMax",
+                    label: "Tiempo de análisis t",
+                    unit: "s",
+                    min: 1,
+                    max: 20,
+                    step: 0.5,
+                    default: 4,
+                  },
+                ],
+                charts: ["x(t)", "v(t)", "a(t)"],
+                evaluate(p, t) {
+                  const x = p.x0 + p.v0 * t + 0.5 * p.a * t * t;
+                  const v = p.v0 + p.a * t;
+                  const a = p.a;
+                  const dx = x - p.x0;
+                  return { t, x, y: 0, v, vx: v, vy: 0, a, ax: a, ay: 0, dx };
+                },
+                mathPanel(p, t) {
+                  const s = this.evaluate(p, t);
+                  const isMRU = Math.abs(p.a) < 1e-6;
+                  return {
+                    theory: isMRU
+                      ? `x(t) = x_0 + v_0 t \\qquad v(t) = v_0 = \\text{cte}`
+                      : `x(t) = x_0 + v_0 t + \\frac{1}{2} a t^2 \\qquad v(t) = v_0 + a t \\qquad v^2 = v_0^2 + 2a\\Delta x`,
+                    conditions: isMRU
+                      ? "Válido para movimiento rectilíneo sin aceleración (a = 0, fuerza neta nula)."
+                      : "Válido para movimiento unidimensional con aceleración constante (a = cte).",
+                    substitution: `x(${t.toFixed(2)}) = ${p.x0} + (${p.v0})(${t.toFixed(2)}) + \\frac{1}{2}(${p.a})(${t.toFixed(2)})^2 \\\\ v(${t.toFixed(2)}) = ${p.v0} + (${p.a})(${t.toFixed(2)})`,
+                    result: `x = ${s.x.toFixed(2)}\\text{ m} \\quad|\\quad v = ${s.v.toFixed(2)}\\text{ m/s} \\quad|\\quad \\Delta x = ${s.dx.toFixed(2)}\\text{ m}`,
+                    interpretation: isMRU
+                      ? `El móvil avanza con velocidad constante de ${p.v0} m/s (MRU). Tras ${t.toFixed(2)} s su posición es ${s.x.toFixed(2)} m.`
+                      : `Con aceleración constante de ${p.a} m/s², tras ${t.toFixed(2)} s el móvil alcanza ${s.v.toFixed(2)} m/s y se encuentra en x = ${s.x.toFixed(2)} m.`,
+                  };
+                },
+              },
+              parabolic: {
+                title: "Lanzamiento Parabólico y Caída Libre",
+                desc: "Composición de MRU horizontal y MRUA vertical bajo gravedad g.",
+                params: [
+                  {
+                    id: "y0",
+                    label: "Altura inicial y₀",
+                    unit: "m",
+                    min: 0,
+                    max: 100,
+                    step: 1,
+                    default: 0,
+                  },
+                  {
+                    id: "v0",
+                    label: "Rapidez inicial v₀",
+                    unit: "m/s",
+                    min: 0,
+                    max: 50,
+                    step: 0.5,
+                    default: 20,
+                  },
+                  {
+                    id: "theta",
+                    label: "Ángulo de tiro θ",
+                    unit: "°",
+                    min: -90,
+                    max: 90,
+                    step: 1,
+                    default: 45,
+                  },
+                  {
+                    id: "g",
+                    label: "Gravedad g",
+                    unit: "m/s²",
+                    min: 1.62,
+                    max: 20,
+                    step: 0.01,
+                    default: 9.81,
+                  },
+                ],
+                charts: ["y(t)", "v(t)", "y(x)"],
+                evaluate(p, t) {
+                  const rad = (p.theta * Math.PI) / 180;
+                  const v0x = p.v0 * Math.cos(rad);
+                  const v0y = p.v0 * Math.sin(rad);
+                  // Tiempo de impacto con el suelo y = 0
+                  const disc = v0y * v0y + 2 * p.g * p.y0;
+                  const tFlight = disc >= 0 ? (v0y + Math.sqrt(disc)) / p.g : 0;
+                  const tc = Math.min(t, tFlight);
+                  const x = v0x * tc;
+                  const y = Math.max(0, p.y0 + v0y * tc - 0.5 * p.g * tc * tc);
+                  const vx = t <= tFlight ? v0x : 0;
+                  const vy = t <= tFlight ? v0y - p.g * tc : 0;
+                  const v = Math.hypot(vx, vy);
+                  const yMax = v0y > 0 ? p.y0 + (v0y * v0y) / (2 * p.g) : p.y0;
+                  const xMax = v0x * tFlight;
+                  return {
+                    t: tc,
+                    x,
+                    y,
+                    vx,
+                    vy,
+                    v,
+                    a: p.g,
+                    tFlight,
+                    yMax,
+                    xMax,
+                    landed: t >= tFlight,
+                  };
+                },
+                mathPanel(p, t) {
+                  const s = this.evaluate(p, t);
+                  const rad = (p.theta * Math.PI) / 180;
+                  const v0x = p.v0 * Math.cos(rad);
+                  const v0y = p.v0 * Math.sin(rad);
+                  return {
+                    theory: `x(t) = v_{0x} t \\qquad y(t) = y_0 + v_{0y} t - \\frac{1}{2} g t^2 \\qquad y_{\\max} = y_0 + \\frac{v_{0y}^2}{2g}`,
+                    conditions:
+                      "Despreciando la resistencia del aire; aceleración constante g hacia abajo (-j).",
+                    substitution: `v_{0x} = ${p.v0}\\cos(${p.theta}^\\circ) = ${v0x.toFixed(2)}\\text{ m/s}, \\quad v_{0y} = ${p.v0}\\sin(${p.theta}^\\circ) = ${v0y.toFixed(2)}\\text{ m/s} \\\\ y(${s.t.toFixed(2)}) = ${p.y0} + (${v0y.toFixed(2)})(${s.t.toFixed(2)}) - \\frac{1}{2}(${p.g})(${s.t.toFixed(2)})^2`,
+                    result: `x = ${s.x.toFixed(2)}\\text{ m} \\;|\\; y = ${s.y.toFixed(2)}\\text{ m} \\;|\\; y_{\\max} = ${s.yMax.toFixed(2)}\\text{ m} \\;|\\; t_{\\text{vuelo}} = ${s.tFlight.toFixed(2)}\\text{ s}`,
+                    interpretation: s.landed
+                      ? `El proyectil ha impactado contra el suelo a x = ${s.xMax.toFixed(2)} m tras ${s.tFlight.toFixed(2)} s de vuelo.`
+                      : `En t = ${s.t.toFixed(2)} s el objeto se encuentra a ${s.y.toFixed(2)} m de altura con rapidez instantánea ${s.v.toFixed(2)} m/s.`,
+                  };
+                },
+              },
+              circular: {
+                title: "Movimiento Circular (MCU y MCUA)",
+                desc: "Velocidad angular ω, aceleración angular α, tangencial a_t y centrípeta a_c.",
+                params: [
+                  {
+                    id: "r",
+                    label: "Radio de giro r",
+                    unit: "m",
+                    min: 0.5,
+                    max: 20,
+                    step: 0.5,
+                    default: 4,
+                  },
+                  {
+                    id: "w0",
+                    label: "Vel. angular inicial ω₀",
+                    unit: "rad/s",
+                    min: 0,
+                    max: 10,
+                    step: 0.2,
+                    default: 2,
+                  },
+                  {
+                    id: "alpha",
+                    label: "Acel. angular α",
+                    unit: "rad/s²",
+                    min: -3,
+                    max: 3,
+                    step: 0.1,
+                    default: 0,
+                  },
+                  {
+                    id: "m",
+                    label: "Masa partícula m",
+                    unit: "kg",
+                    min: 0.1,
+                    max: 50,
+                    step: 0.5,
+                    default: 2,
+                  },
+                ],
+                charts: ["v(t)", "a_c(t)", "ω(t)"],
+                evaluate(p, t) {
+                  const omega = p.w0 + p.alpha * t;
+                  const theta = p.w0 * t + 0.5 * p.alpha * t * t;
+                  const v = Math.abs(omega) * p.r;
+                  const ac = (v * v) / p.r; // omega^2 * r
+                  const at = p.alpha * p.r;
+                  const aTotal = Math.hypot(ac, at);
+                  const Fc = p.m * ac;
+                  const T =
+                    Math.abs(omega) > 1e-5
+                      ? (2 * Math.PI) / Math.abs(omega)
+                      : Infinity;
+                  return { t, theta, omega, v, ac, at, aTotal, Fc, T, r: p.r };
+                },
+                mathPanel(p, t) {
+                  const s = this.evaluate(p, t);
+                  return {
+                    theory: `\\omega(t) = \\omega_0 + \\alpha t \\qquad v = \\omega r \\qquad a_c = \\frac{v^2}{r} = \\omega^2 r \\qquad a_t = \\alpha r \\qquad F_c = m\\frac{v^2}{r}`,
+                    conditions:
+                      "Trayectoria circular de radio r constante. Si α = 0 es MCU (a_t = 0).",
+                    substitution: `\\omega(${t.toFixed(2)}) = ${p.w0} + (${p.alpha})(${t.toFixed(2)}) = ${s.omega.toFixed(2)}\\text{ rad/s} \\\\ a_c = \\frac{(${s.v.toFixed(2)})^2}{${p.r}} = ${s.ac.toFixed(2)}\\text{ m/s}^2, \\quad a_t = (${p.alpha})(${p.r}) = ${s.at.toFixed(2)}\\text{ m/s}^2`,
+                    result: `v = ${s.v.toFixed(2)}\\text{ m/s} \\;|\\; a_c = ${s.ac.toFixed(2)}\\text{ m/s}^2 \\;|\\; F_c = ${s.Fc.toFixed(2)}\\text{ N}`,
+                    interpretation: `La aceleración centrípeta (${s.ac.toFixed(2)} m/s²) apunta radialmente hacia el centro manteniendo la curvatura, requiriendo una fuerza centrípeta neta de ${s.Fc.toFixed(2)} N.`,
+                  };
+                },
+              },
+            },
+          },
+          B: {
+            name: "Dinámica y Leyes de Newton",
+            submodules: {
+              inclined: {
+                title: "Plano Inclinado / Horizontal con Rozamiento",
+                desc: "Segunda Ley de Newton con rozamiento estático μ_s, cinético μ_k y fuerza externa F.",
+                params: [
+                  {
+                    id: "m",
+                    label: "Masa del bloque m",
+                    unit: "kg",
+                    min: 0.5,
+                    max: 100,
+                    step: 0.5,
+                    default: 15,
+                  },
+                  {
+                    id: "theta",
+                    label: "Ángulo del plano θ",
+                    unit: "°",
+                    min: 0,
+                    max: 60,
+                    step: 1,
+                    default: 30,
+                  },
+                  {
+                    id: "Fapp",
+                    label: "Fuerza aplicada F (subida)",
+                    unit: "N",
+                    min: -200,
+                    max: 400,
+                    step: 5,
+                    default: 0,
+                  },
+                  {
+                    id: "mus",
+                    label: "Coef. rozamiento estático μₛ",
+                    unit: "",
+                    min: 0,
+                    max: 1.5,
+                    step: 0.02,
+                    default: 0.25,
+                  },
+                  {
+                    id: "muk",
+                    label: "Coef. rozamiento cinético μₖ",
+                    unit: "",
+                    min: 0,
+                    max: 1.5,
+                    step: 0.02,
+                    default: 0.2,
+                  },
+                  {
+                    id: "d",
+                    label: "Longitud de rampa d",
+                    unit: "m",
+                    min: 1,
+                    max: 50,
+                    step: 1,
+                    default: 10,
+                  },
+                ],
+                charts: ["x(t)", "v(t)", "F_neta(t)"],
+                evaluate(p, t) {
+                  const g = 9.81;
+                  const rad = (p.theta * Math.PI) / 180;
+                  const Fg = p.m * g;
+                  const Fgx = Fg * Math.sin(rad); // componente que tira hacia abajo del plano
+                  const Fgy = Fg * Math.cos(rad);
+                  const N = Fgy;
+                  // Fuerza neta sin rozamiento (positivo = hacia abajo del plano si Fapp=0, o definimos eje x hacia abajo del plano)
+                  // Convención: eje X paralelo al plano hacia abajo; Fapp tira hacia arriba (-X) si Fapp > 0
+                  const Fdrive = Fgx - p.Fapp;
+                  const fsMax = p.mus * N;
+                  const fk = p.muk * N;
+                  let isStatic = false;
+                  let fr = 0;
+                  let a = 0;
+
+                  if (Math.abs(Fdrive) <= fsMax) {
+                    isStatic = true;
+                    fr = -Fdrive; // equilibra exactamente la tendencia al movimiento
+                    a = 0;
+                  } else {
+                    isStatic = false;
+                    const dir = Math.sign(Fdrive);
+                    fr = -dir * fk;
+                    a = (Fdrive + fr) / p.m;
+                  }
+
+                  const Fnet = p.m * a;
+                  const tEnd =
+                    Math.abs(a) > 1e-6
+                      ? Math.sqrt((2 * p.d) / Math.abs(a))
+                      : Infinity;
+                  const tc = Math.min(t, tEnd);
+                  const x = 0.5 * a * tc * tc;
+                  const v = a * tc;
+                  const vEnd =
+                    Math.abs(a) > 1e-6 ? Math.sqrt(2 * Math.abs(a) * p.d) : 0;
+
+                  return {
+                    t: tc,
+                    x,
+                    v,
+                    a,
+                    Fg,
+                    Fgx,
+                    Fgy,
+                    N,
+                    fsMax,
+                    fk,
+                    fr,
+                    Fnet,
+                    isStatic,
+                    tEnd,
+                    vEnd,
+                    theta: p.theta,
+                  };
+                },
+                mathPanel(p, t) {
+                  const s = this.evaluate(p, t);
+                  return {
+                    theory: `N = m g \\cos\\theta \\qquad f_{s,\\max} = \\mu_s N \\qquad f_k = \\mu_k N \\qquad \\sum F_x = m g \\sin\\theta - F_{\\text{app}} \\pm f_r = m a`,
+                    conditions:
+                      "Eje X paralelo al plano (sentido descendente positivo) y eje Y perpendicular.",
+                    substitution: `N = (${p.m})(9.81)\\cos(${p.theta}^\\circ) = ${s.N.toFixed(2)}\\text{ N}, \\quad f_{s,\\max} = ${p.mus}\\cdot ${s.N.toFixed(2)} = ${s.fsMax.toFixed(2)}\\text{ N} \\\\ F_{\\text{impulso}} = ${s.Fgx.toFixed(2)} - (${p.Fapp}) = ${(s.Fgx - p.Fapp).toFixed(2)}\\text{ N}`,
+                    result: s.isStatic
+                      ? `a = 0.00\\text{ m/s}^2 \\;(\\text{Reposo}) \\quad|\\quad f_s = ${Math.abs(s.fr).toFixed(2)}\\text{ N} \\le ${s.fsMax.toFixed(2)}\\text{ N}`
+                      : `a = ${s.a.toFixed(2)}\\text{ m/s}^2 \\;|\\; f_k = ${s.fk.toFixed(2)}\\text{ N} \\;|\\; t_{d} = ${s.tEnd.toFixed(2)}\\text{ s} \\;|\\; v_{f} = ${s.vEnd.toFixed(2)}\\text{ m/s}`,
+                    interpretation: s.isStatic
+                      ? `El rozamiento estático máximo (${s.fsMax.toFixed(2)} N) supera la fuerza neta impulsora (${Math.abs(s.Fgx - p.Fapp).toFixed(2)} N). El bloque permanece en equilibrio estático (a = 0).`
+                      : `Se vence el rozamiento estático. El bloque desliza con aceleración constante a = ${s.a.toFixed(2)} m/s² y recorre ${p.d} m en ${s.tEnd.toFixed(2)} s.`,
+                  };
+                },
+              },
+              coupled: {
+                title: "Sistema de Dos Bloques y Cuerda Ideal",
+                desc: "Acoplamiento de dos masas m₁ y m₂ sobre superficie con rozamiento (UD2 Prob. 3).",
+                params: [
+                  {
+                    id: "m1",
+                    label: "Masa trasera m₁",
+                    unit: "kg",
+                    min: 1,
+                    max: 50,
+                    step: 1,
+                    default: 10,
+                  },
+                  {
+                    id: "m2",
+                    label: "Masa delantera m₂",
+                    unit: "kg",
+                    min: 1,
+                    max: 50,
+                    step: 1,
+                    default: 15,
+                  },
+                  {
+                    id: "F",
+                    label: "Fuerza horizontal F sobre m₂",
+                    unit: "N",
+                    min: 0,
+                    max: 300,
+                    step: 5,
+                    default: 70,
+                  },
+                  {
+                    id: "mu",
+                    label: "Coeficiente de rozamiento μ",
+                    unit: "",
+                    min: 0,
+                    max: 1.0,
+                    step: 0.02,
+                    default: 0.1,
+                  },
+                ],
+                charts: ["x(t)", "v(t)", "Tensión"],
+                evaluate(p, t) {
+                  const g = 9.81;
+                  const N1 = p.m1 * g;
+                  const N2 = p.m2 * g;
+                  const fr1Max = p.mu * N1;
+                  const fr2Max = p.mu * N2;
+                  const frTotalMax = fr1Max + fr2Max;
+                  let a = 0,
+                    T = 0,
+                    fr1 = 0,
+                    fr2 = 0,
+                    isStatic = false;
+
+                  if (p.F <= frTotalMax) {
+                    isStatic = true;
+                    a = 0;
+                    fr2 = Math.min(p.F, fr2Max);
+                    T = Math.max(0, p.F - fr2);
+                    fr1 = T;
+                  } else {
+                    isStatic = false;
+                    fr1 = fr1Max;
+                    fr2 = fr2Max;
+                    a = (p.F - fr1 - fr2) / (p.m1 + p.m2);
+                    // Para m1: T - fr1 = m1 * a => T = m1*a + fr1
+                    T = p.m1 * a + fr1;
+                  }
+                  const x = 0.5 * a * t * t;
+                  const v = a * t;
+                  return { t, x, v, a, T, fr1, fr2, N1, N2, isStatic };
+                },
+                mathPanel(p, t) {
+                  const s = this.evaluate(p, t);
+                  return {
+                    theory: `\\text{Sistema: } F - f_{r1} - f_{r2} = (m_1 + m_2)a \\qquad \\text{Bloque 1: } T - f_{r1} = m_1 a`,
+                    conditions:
+                      "Cuerda inextensible y de masa despreciable (tensión T idéntica en ambos extremos).",
+                    substitution: `f_{r1} = ${p.mu}(${p.m1})(9.81) = ${s.fr1.toFixed(2)}\\text{ N}, \\quad f_{r2} = ${p.mu}(${p.m2})(9.81) = ${s.fr2.toFixed(2)}\\text{ N} \\\\ a = \\frac{${p.F} - ${s.fr1.toFixed(2)} - ${s.fr2.toFixed(2)}}{${p.m1} + ${p.m2}}`,
+                    result: `a = ${s.a.toFixed(2)}\\text{ m/s}^2 \\quad|\\quad T = ${s.T.toFixed(2)}\\text{ N} \\quad|\\quad v(${t.toFixed(2)}) = ${s.v.toFixed(2)}\\text{ m/s}`,
+                    interpretation: s.isStatic
+                      ? `La fuerza aplicada (${p.F} N) no supera el rozamiento total máximo (${(s.fr1 + s.fr2).toFixed(2)} N). El sistema no acelera.`
+                      : `Ambos bloques aceleran solidariamente a ${s.a.toFixed(2)} m/s². La cuerda transmite una tensión de ${s.T.toFixed(2)} N para vencer la inercia y fricción de m₁.`,
+                  };
+                },
+              },
+              drag: {
+                title: "Caída con Fuerzas Resistivas y Velocidad Terminal",
+                desc: "Resistencia aerodinámica lineal R = -bv y cuadrática R = ½DρAv².",
+                params: [
+                  {
+                    id: "m",
+                    label: "Masa del cuerpo m",
+                    unit: "kg",
+                    min: 0.05,
+                    max: 150,
+                    step: 0.5,
+                    default: 75,
+                  },
+                  {
+                    id: "v0",
+                    label: "Velocidad vertical inicial v₀",
+                    unit: "m/s",
+                    min: 0,
+                    max: 120,
+                    step: 1,
+                    default: 0,
+                  },
+                  {
+                    id: "area",
+                    label: "Área transversal A",
+                    unit: "m²",
+                    min: 0.01,
+                    max: 2.0,
+                    step: 0.05,
+                    default: 0.7,
+                  },
+                  {
+                    id: "Cd",
+                    label: "Coeficiente de arrastre D",
+                    unit: "",
+                    min: 0.1,
+                    max: 2.0,
+                    step: 0.05,
+                    default: 1.0,
+                  },
+                ],
+                charts: ["v(t)", "a(t)", "R(t)"],
+                evaluate(p, t) {
+                  const g = 9.81;
+                  const rho = 1.225; // densidad aire kg/m3
+                  const k = 0.5 * p.Cd * rho * p.area;
+                  const vT = Math.sqrt((p.m * g) / k);
+                  // Integración numérica RK4 desde 0 hasta t para soportar v0 != 0 (ej. meteorito vs paracaidista)
+                  const dt = 0.02;
+                  const steps = Math.min(2000, Math.ceil(t / dt));
+                  const h = steps > 0 ? t / steps : 0;
+                  let v = p.v0;
+                  let y = 0;
+                  const accFn = (vel) => g - (k / p.m) * vel * Math.abs(vel);
+                  for (let i = 0; i < steps; i++) {
+                    const k1v = accFn(v);
+                    const k2v = accFn(v + 0.5 * h * k1v);
+                    const k3v = accFn(v + 0.5 * h * k2v);
+                    const k4v = accFn(v + h * k3v);
+                    v += (h / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+                    y += v * h;
+                  }
+                  const a = accFn(v);
+                  const R = k * v * v;
+                  const Fg = p.m * g;
+                  return { t, y, v, a, R, Fg, vT, k };
+                },
+                mathPanel(p, t) {
+                  const s = this.evaluate(p, t);
+                  return {
+                    theory: `\\sum F = m g - \\frac{1}{2} D \\rho A v^2 = m a \\qquad a = 0 \\Rightarrow v_T = \\sqrt{\\frac{2 m g}{D \\rho A}}`,
+                    conditions:
+                      "Aproximación cuadrática para objetos macroscópicos en aire (ρ = 1.225 kg/m³). Resuelto por integración RK4.",
+                    substitution: `v_T = \\sqrt{\\frac{2(${p.m})(9.81)}{(${p.Cd})(1.225)(${p.area})}} = ${s.vT.toFixed(2)}\\text{ m/s} \\\\ R(${t.toFixed(2)}) = \\frac{1}{2}(${p.Cd})(1.225)(${p.area})(${s.v.toFixed(2)})^2`,
+                    result: `v_T = ${s.vT.toFixed(2)}\\text{ m/s} \\;(${(s.vT * 3.6).toFixed(1)}\\text{ km/h}) \\;|\\; v(t) = ${s.v.toFixed(2)}\\text{ m/s} \\;|\\; a(t) = ${s.a.toFixed(2)}\\text{ m/s}^2`,
+                    interpretation:
+                      p.v0 > s.vT
+                        ? `Como v₀ (${p.v0} m/s) > v_T (${s.vT.toFixed(2)} m/s) (caso meteorito), la resistencia supera al peso y la aceleración apunta hacia arriba frenando el objeto hasta v_T.`
+                        : `La velocidad crece asintóticamente hacia la velocidad terminal v_T = ${s.vT.toFixed(2)} m/s, instante en el que R iguala al peso mg y a → 0.`,
+                  };
+                },
+              },
+              banked: {
+                title: "Curva Peraltada sin Rozamiento",
+                desc: "Dinámica circular horizontal en carretera inclinada un ángulo θ (UD2).",
+                params: [
+                  {
+                    id: "theta",
+                    label: "Ángulo de peralte θ",
+                    unit: "°",
+                    min: 5,
+                    max: 60,
+                    step: 1,
+                    default: 30,
+                  },
+                  {
+                    id: "r",
+                    label: "Radio de curvatura r",
+                    unit: "m",
+                    min: 5,
+                    max: 100,
+                    step: 1,
+                    default: 15,
+                  },
+                  {
+                    id: "m",
+                    label: "Masa del vehículo m",
+                    unit: "kg",
+                    min: 500,
+                    max: 3000,
+                    step: 50,
+                    default: 1200,
+                  },
+                ],
+                charts: ["v_opt(θ)", "F_c(t)", "N(t)"],
+                evaluate(p, t) {
+                  const g = 9.81;
+                  const rad = (p.theta * Math.PI) / 180;
+                  const vOpt = Math.sqrt(g * p.r * Math.tan(rad));
+                  const omega = vOpt / p.r;
+                  const angle = omega * t;
+                  const Fg = p.m * g;
+                  const N = Fg / Math.cos(rad);
+                  const Fc = N * Math.sin(rad); // m * vOpt^2 / r
+                  return {
+                    t,
+                    vOpt,
+                    omega,
+                    angle,
+                    Fg,
+                    N,
+                    Fc,
+                    r: p.r,
+                    theta: p.theta,
+                  };
+                },
+                mathPanel(p, t) {
+                  const s = this.evaluate(p, t);
+                  return {
+                    theory: `N \\cos\\theta = m g \\qquad N \\sin\\theta = m \\frac{v^2}{r} \\implies v_{\\text{ópt}} = \\sqrt{g r \\tan\\theta}`,
+                    conditions:
+                      "Curva peraltada sin rozamiento lateral. La componente horizontal de la normal aporta toda la fuerza centrípeta.",
+                    substitution: `v_{\\text{ópt}} = \\sqrt{(9.81)(${p.r})\\tan(${p.theta}^\\circ)} \\qquad N = \\frac{(${p.m})(9.81)}{\\cos(${p.theta}^\\circ)}`,
+                    result: `v_{\\text{ópt}} = ${s.vOpt.toFixed(2)}\\text{ m/s} \\;(${(s.vOpt * 3.6).toFixed(1)}\\text{ km/h}) \\;|\\; N = ${s.N.toFixed(0)}\\text{ N} \\;|\\; F_c = ${s.Fc.toFixed(0)}\\text{ N}`,
+                    interpretation: `A ${(s.vOpt * 3.6).toFixed(1)} km/h el vehículo toma la curva de radio ${p.r} m sin necesidad de fricción lateral, independientemente de su masa.`,
+                  };
+                },
+              },
+              elevator: {
+                title: "Ascensor y Sistemas No Inerciales (UD2)",
+                desc: "Peso aparente en báscula N = m(g + a) y fuerza ficticia en sistema acelerado.",
+                params: [
+                  {
+                    id: "m",
+                    label: "Masa de la persona m",
+                    unit: "kg",
+                    min: 10,
+                    max: 150,
+                    step: 1,
+                    default: 80,
+                  },
+                  {
+                    id: "a",
+                    label: "Aceleración ascensor a (+ arriba)",
+                    unit: "m/s²",
+                    min: -12,
+                    max: 12,
+                    step: 0.2,
+                    default: -2.0,
+                  },
+                  {
+                    id: "g",
+                    label: "Gravedad g",
+                    unit: "m/s²",
+                    min: 9.8,
+                    max: 10,
+                    step: 0.01,
+                    default: 9.81,
+                  },
+                ],
+                charts: ["N(t)", "v(t)", "y(t)"],
+                evaluate(p, t) {
+                  const Fg = p.m * p.g;
+                  const Nraw = p.m * (p.g + p.a);
+                  const freeFall = Nraw <= 0;
+                  const N = Math.max(0, Nraw);
+                  const mApp = N / p.g;
+                  const Ffic = -p.m * p.a;
+                  const v = p.a * t;
+                  const y = 0.5 * p.a * t * t;
+                  return { t, Fg, N, mApp, Ffic, v, y, a: p.a, freeFall };
+                },
+                mathPanel(p, t) {
+                  const s = this.evaluate(p, t);
+                  return {
+                    theory: `\\sum F_y = N - m g = m a \\implies N = m(g + a) \\qquad m_{\\text{aparente}} = \\frac{N}{g}`,
+                    conditions:
+                      "Aceleración a positiva hacia arriba y negativa hacia abajo. Si a ≤ -g se pierde el contacto (ingravidez).",
+                    substitution: `N = (${p.m})(${p.g} + (${p.a})) = ${s.N.toFixed(1)}\\text{ N} \\qquad m_{\\text{ap}} = \\frac{${s.N.toFixed(1)}}{${p.g}}`,
+                    result: `N = ${s.N.toFixed(1)}\\text{ N} \\;|\\; m_{\\text{báscula}} = ${s.mApp.toFixed(1)}\\text{ kg} \\;|\\; F_{\\text{ficticia}} = ${s.Ffic.toFixed(1)}\\text{ N}`,
+                    interpretation: s.freeFall
+                      ? `Con a ≤ -g el ascensor cae más rápido que la gravedad: la persona pierde contacto con la báscula (N = 0 N, sensación de ingravidez).`
+                      : p.a < 0
+                        ? `Al acelerar hacia abajo (${p.a} m/s²), la fuerza normal disminuye y la báscula marca ${s.mApp.toFixed(1)} kg (menor que los ${p.m} kg reales).`
+                        : `Al acelerar hacia arriba (${p.a} m/s²), la báscula soporta el peso más la inercia, marcando ${s.mApp.toFixed(1)} kg.`,
+                  };
+                },
+              },
+              ferris: {
+                title: "Noria Vertical y Fuerza Centrípeta (UD2)",
+                desc: "Variación de la fuerza normal entre la parte inferior y superior en un giro vertical.",
+                params: [
+                  {
+                    id: "m",
+                    label: "Masa del pasajero m",
+                    unit: "kg",
+                    min: 20,
+                    max: 120,
+                    step: 5,
+                    default: 70,
+                  },
+                  {
+                    id: "r",
+                    label: "Radio de la noria r",
+                    unit: "m",
+                    min: 3,
+                    max: 40,
+                    step: 1,
+                    default: 12,
+                  },
+                  {
+                    id: "v",
+                    label: "Rapidez tangencial v",
+                    unit: "m/s",
+                    min: 1,
+                    max: 25,
+                    step: 0.5,
+                    default: 8,
+                  },
+                  {
+                    id: "g",
+                    label: "Gravedad g",
+                    unit: "m/s²",
+                    min: 9.8,
+                    max: 10,
+                    step: 0.01,
+                    default: 9.81,
+                  },
+                ],
+                charts: ["N(t)", "a_c(t)"],
+                evaluate(p, t) {
+                  const omega = p.v / p.r;
+                  const phi = omega * t; // phi=0 abajo, phi=pi arriba
+                  const Fg = p.m * p.g;
+                  const Fc = (p.m * p.v * p.v) / p.r;
+                  const ac = (p.v * p.v) / p.r;
+                  const N = Fg + Fc * Math.cos(phi);
+                  const Nbot = Fg + Fc;
+                  const Ntop = Fg - Fc;
+                  return {
+                    t,
+                    phi,
+                    omega,
+                    v: p.v,
+                    Fg,
+                    Fc,
+                    ac,
+                    N,
+                    Nbot,
+                    Ntop,
+                    r: p.r,
+                  };
+                },
+                mathPanel(p, t) {
+                  const s = this.evaluate(p, t);
+                  return {
+                    theory: `n_{\\text{abajo}} = m\\left(g + \\frac{v^2}{r}\\right) \\qquad n_{\\text{arriba}} = m\\left(g - \\frac{v^2}{r}\\right) \\qquad F_c = m\\frac{v^2}{r}`,
+                    conditions:
+                      "Movimiento circular uniforme en plano vertical (cabina erguida). Si v²/r > g en la cima se requiere sujeción.",
+                    substitution: `F_c = \\frac{(${p.m})(${p.v})^2}{${p.r}} = ${s.Fc.toFixed(1)}\\text{ N}, \\quad mg = ${s.Fg.toFixed(1)}\\text{ N}`,
+                    result: `N(t) = ${s.N.toFixed(1)}\\text{ N} \\;|\\; n_{\\text{abajo}} = ${s.Nbot.toFixed(1)}\\text{ N} \\;|\\; n_{\\text{arriba}} = ${s.Ntop.toFixed(1)}\\text{ N}`,
+                    interpretation: `En la parte inferior la normal (${s.Nbot.toFixed(0)} N) supera al peso para aportar la fuerza centrípeta hacia arriba; en la cima (${s.Ntop.toFixed(0)} N) es mínima.`,
+                  };
+                },
+              },
+            },
+          },
+          C: {
+            name: "Trabajo, Energía y Potencia",
+            submodules: {
+              slide: {
+                title: "Tobogán y Conservación de Energía Mecánica",
+                desc: "Transformación entre Energía Cinética E_c y Potencial E_pg con o sin rozamiento.",
+                params: [
+                  {
+                    id: "m",
+                    label: "Masa del objeto m",
+                    unit: "kg",
+                    min: 1,
+                    max: 50,
+                    step: 0.5,
+                    default: 5,
+                  },
+                  {
+                    id: "h1",
+                    label: "Altura inicial h₁",
+                    unit: "m",
+                    min: 1,
+                    max: 30,
+                    step: 0.5,
+                    default: 5,
+                  },
+                  {
+                    id: "h2",
+                    label: "Altura final h₂",
+                    unit: "m",
+                    min: 0,
+                    max: 25,
+                    step: 0.5,
+                    default: 1,
+                  },
+                  {
+                    id: "v0",
+                    label: "Velocidad inicial v₀",
+                    unit: "m/s",
+                    min: 0,
+                    max: 25,
+                    step: 0.5,
+                    default: 10,
+                  },
+                  {
+                    id: "fk",
+                    label: "Fuerza rozamiento fₖ",
+                    unit: "N",
+                    min: 0,
+                    max: 40,
+                    step: 1,
+                    default: 0,
+                  },
+                  {
+                    id: "g",
+                    label: "Gravedad g",
+                    unit: "m/s²",
+                    min: 9.8,
+                    max: 10,
+                    step: 0.01,
+                    default: 10,
+                  },
+                ],
+                charts: ["Energías(t)", "v(t)", "h(t)"],
+                evaluate(p, t) {
+                  const Eci = 0.5 * p.m * p.v0 * p.v0;
+                  const Ugi = p.m * p.g * p.h1;
+                  const Emi = Eci + Ugi;
+                  const Ugf = p.m * p.g * p.h2;
+                  const dist = Math.hypot(8, Math.abs(p.h1 - p.h2));
+                  const Wnc = -p.fk * dist;
+                  const Ecf = Math.max(0, Emi + Wnc - Ugf);
+                  const vf = Math.sqrt((2 * Ecf) / p.m);
+                  const dUg = Ugf - Ugi;
+                  const Wg = -dUg;
+
+                  // Progreso temporal suave a lo largo del tobogán (duración aprox 2.5s)
+                  const tTotal = 2.5;
+                  const u = Math.min(1, t / tTotal);
+                  // Curva suave entre h1 y h2
+                  const h = p.h1 + (p.h2 - p.h1) * (u * u * (3 - 2 * u));
+                  const Ug = p.m * p.g * h;
+                  const WncNow = Wnc * u;
+                  const Ec = Math.max(0, Emi + WncNow - Ug);
+                  const Em = Ec + Ug;
+                  const v = Math.sqrt((2 * Ec) / p.m);
+                  const Pinst = (p.m * p.g * ((p.h1 - p.h2) / dist) - p.fk) * v;
+
+                  return {
+                    t,
+                    u,
+                    h,
+                    v,
+                    Ec,
+                    Ug,
+                    Em,
+                    Eci,
+                    Ugi,
+                    Emi,
+                    Ecf,
+                    Ugf,
+                    vf,
+                    dUg,
+                    Wg,
+                    Wnc,
+                    Pinst,
+                  };
+                },
+                mathPanel(p, t) {
+                  const s = this.evaluate(p, t);
+                  const cons = p.fk === 0;
+                  return {
+                    theory: cons
+                      ? `E_{ci} + U_{gi} = E_{cf} + U_{gf} \\implies \\frac{1}{2}mv_0^2 + mgh_1 = \\frac{1}{2}mv_f^2 + mgh_2`
+                      : `\\Delta E_c + \\Delta U_g = W_{nc} = -f_k d \\qquad W_g = -\\Delta U_g = mg(h_1 - h_2)`,
+                    conditions: cons
+                      ? "Sistema aislado conservativo (sin fuerzas no conservativas f_k = 0)."
+                      : "Presencia de fuerza no conservativa de rozamiento que disipa energía en forma de calor.",
+                    substitution: `E_{mi} = \\frac{1}{2}(${p.m})(${p.v0})^2 + (${p.m})(${p.g})(${p.h1}) = ${s.Emi.toFixed(1)}\\text{ J} \\\\ U_{gf} = (${p.m})(${p.g})(${p.h2}) = ${s.Ugf.toFixed(1)}\\text{ J}`,
+                    result: `E_{cf} = ${s.Ecf.toFixed(1)}\\text{ J} \\;|\\; v_f = ${s.vf.toFixed(2)}\\text{ m/s} \\;|\\; \\Delta U_g = ${s.dUg.toFixed(1)}\\text{ J} \\;|\\; W_g = ${s.Wg.toFixed(1)}\\text{ J}`,
+                    interpretation: `Al descender de ${p.h1} m a ${p.h2} m, la gravedad realiza un trabajo positivo de ${s.Wg.toFixed(1)} J, transformando energía potencial en cinética hasta alcanzar ${s.vf.toFixed(2)} m/s.`,
+                  };
+                },
+              },
+              springGun: {
+                title: "Disparo Vertical con Muelle (UD3 Prob. 2)",
+                desc: "Conversión de energía potencial elástica ½kx² en cinética y potencial gravitatoria mgh.",
+                params: [
+                  {
+                    id: "k",
+                    label: "Constante elástica k",
+                    unit: "N/m",
+                    min: 10,
+                    max: 1000,
+                    step: 10,
+                    default: 200,
+                  },
+                  {
+                    id: "x0",
+                    label: "Compresión del muelle x",
+                    unit: "m",
+                    min: -0.2,
+                    max: -0.005,
+                    step: 0.005,
+                    default: -0.02,
+                  },
+                  {
+                    id: "m",
+                    label: "Masa del proyectil m",
+                    unit: "kg",
+                    min: 0.001,
+                    max: 0.5,
+                    step: 0.001,
+                    default: 0.005,
+                  },
+                  {
+                    id: "g",
+                    label: "Gravedad g",
+                    unit: "m/s²",
+                    min: 9.8,
+                    max: 10,
+                    step: 0.01,
+                    default: 10,
+                  },
+                ],
+                charts: ["Energías(t)", "y(t)", "v(t)"],
+                evaluate(p, t) {
+                  const Epe0 = 0.5 * p.k * p.x0 * p.x0;
+                  const vLaunch = Math.sqrt((2 * Epe0) / p.m);
+                  const hMax = Epe0 / (p.m * p.g);
+                  const tApex = vLaunch / p.g;
+                  const tFlight = 2 * tApex;
+
+                  // Fase 1: descompresión rápida (0.15s) + Fase 2: vuelo vertical
+                  const tRel = 0.15;
+                  let y = p.x0,
+                    v = 0,
+                    Ec = 0,
+                    Epe = Epe0,
+                    Upg = 0;
+                  if (t < tRel) {
+                    const u = t / tRel;
+                    y = p.x0 * (1 - u);
+                    Epe = 0.5 * p.k * y * y;
+                    Ec = Epe0 - Epe;
+                    v = Math.sqrt((2 * Ec) / p.m);
+                  } else {
+                    const tv = Math.min(t - tRel, tFlight);
+                    y = Math.max(0, vLaunch * tv - 0.5 * p.g * tv * tv);
+                    v = tv < tFlight ? vLaunch - p.g * tv : 0;
+                    Epe = 0;
+                    Upg = p.m * p.g * y;
+                    Ec = Math.max(0, Epe0 - Upg);
+                  }
+                  const Em = Ec + Epe + Upg;
+                  return {
+                    t,
+                    y,
+                    v,
+                    Ec,
+                    Epe,
+                    Upg,
+                    Em,
+                    Epe0,
+                    vLaunch,
+                    hMax,
+                    tApex,
+                  };
+                },
+                mathPanel(p, t) {
+                  const s = this.evaluate(p, t);
+                  return {
+                    theory: `E_{pe} = \\frac{1}{2}k x^2 \\qquad \\frac{1}{2}k x^2 = \\frac{1}{2}m v^2 \\qquad \\frac{1}{2}k x^2 = m g h_{\\max}`,
+                    conditions:
+                      "Conservación de energía mecánica ideal (muelle sin masa y sin fricción con el aire).",
+                    substitution: `E_{pe} = \\frac{1}{2}(${p.k})(${p.x0})^2 = ${s.Epe0.toFixed(4)}\\text{ J} \\\\ v = \\sqrt{\\frac{2(${s.Epe0.toFixed(4)})}{${p.m}}}, \\quad h_{\\max} = \\frac{${s.Epe0.toFixed(4)}}{(${p.m})(${p.g})}`,
+                    result: `E_{pe} = ${s.Epe0.toFixed(3)}\\text{ J} \\;|\\; v_{\\text{salida}} = ${s.vLaunch.toFixed(2)}\\text{ m/s} \\;|\\; h_{\\max} = ${s.hMax.toFixed(2)}\\text{ m}`,
+                    interpretation: `El muelle comprimido ${Math.abs(p.x0) * 100} cm almacena ${s.Epe0.toFixed(3)} J, impulsando el proyectil de ${(p.m * 1000).toFixed(1)} g a ${s.vLaunch.toFixed(2)} m/s hasta alcanzar ${s.hMax.toFixed(2)} m de altura.`,
+                  };
+                },
+              },
+              power: {
+                title: "Potencia Mecánica e Instantánea (UD3)",
+                desc: "Ritmo de transferencia energética P = dW/dt = F·v (escaleras mecánicas y motores).",
+                params: [
+                  {
+                    id: "mTotal",
+                    label: "Masa total elevada M",
+                    unit: "kg",
+                    min: 50,
+                    max: 3000,
+                    step: 50,
+                    default: 1200,
+                  },
+                  {
+                    id: "h",
+                    label: "Desnivel vertical h",
+                    unit: "m",
+                    min: 1,
+                    max: 30,
+                    step: 0.5,
+                    default: 5,
+                  },
+                  {
+                    id: "dt",
+                    label: "Tiempo empleado Δt",
+                    unit: "s",
+                    min: 5,
+                    max: 120,
+                    step: 5,
+                    default: 60,
+                  },
+                  {
+                    id: "g",
+                    label: "Gravedad g",
+                    unit: "m/s²",
+                    min: 9.8,
+                    max: 10,
+                    step: 0.01,
+                    default: 9.81,
+                  },
+                ],
+                charts: ["Energía(t)", "Potencia(t)"],
+                evaluate(p, t) {
+                  const W = p.mTotal * p.g * p.h;
+                  const Pavg = W / p.dt;
+                  const vy = p.h / p.dt;
+                  const tc = Math.min(t, p.dt);
+                  const yNow = vy * tc;
+                  const Wnow = p.mTotal * p.g * yNow;
+                  return { t: tc, yNow, vy, W, Wnow, Pavg };
+                },
+                mathPanel(p, t) {
+                  const s = this.evaluate(p, t);
+                  return {
+                    theory: `P = \\frac{W}{\\Delta t} = \\frac{\\Delta U_g}{\\Delta t} = \\frac{M g h}{\\Delta t} = \\vec{F}\\cdot\\vec{v}`,
+                    conditions:
+                      "Elevación a velocidad constante sin pérdidas por fricción.",
+                    substitution: `P = \\frac{(${p.mTotal}\\text{ kg})(${p.g}\\text{ m/s}^2)(${p.h}\\text{ m})}{${p.dt}\\text{ s}}`,
+                    result: `W = ${s.W.toFixed(0)}\\text{ J} \\quad|\\quad P = ${s.Pavg.toFixed(1)}\\text{ W} \\;(${(s.Pavg / 1000).toFixed(2)}\\text{ kW})`,
+                    interpretation: `Se requiere una potencia mecánica útil de ${s.Pavg.toFixed(1)} W para realizar un trabajo total de ${(s.W / 1000).toFixed(2)} kJ en ${p.dt} segundos.`,
+                  };
+                },
+              },
+            },
+          },
+          D: {
+            name: "Sistemas Elásticos y Muelles",
+            submodules: {
+              oscillator: {
+                title: "Sistema Masa-Muelle (MAS y Amortiguado)",
+                desc: "Ley de Hooke F = -kx, frecuencia angular ω, periodo T y energía elástica.",
+                params: [
+                  {
+                    id: "m",
+                    label: "Masa oscilante m",
+                    unit: "kg",
+                    min: 0.2,
+                    max: 20,
+                    step: 0.2,
+                    default: 2,
+                  },
+                  {
+                    id: "k",
+                    label: "Constante elástica k",
+                    unit: "N/m",
+                    min: 5,
+                    max: 500,
+                    step: 5,
+                    default: 50,
+                  },
+                  {
+                    id: "A",
+                    label: "Amplitud inicial x₀",
+                    unit: "m",
+                    min: 0.05,
+                    max: 2.0,
+                    step: 0.05,
+                    default: 0.5,
+                  },
+                  {
+                    id: "b",
+                    label: "Amortiguamiento b",
+                    unit: "kg/s",
+                    min: 0,
+                    max: 15,
+                    step: 0.2,
+                    default: 0,
+                  },
+                ],
+                charts: ["x(t)", "v(t)", "Energías(t)"],
+                evaluate(p, t) {
+                  const w0 = Math.sqrt(p.k / p.m);
+                  const gamma = p.b / (2 * p.m);
+                  let x = 0,
+                    v = 0,
+                    a = 0;
+                  if (gamma < w0) {
+                    // Subamortiguado o MAS (gamma = 0)
+                    const wd = Math.sqrt(w0 * w0 - gamma * gamma);
+                    const env = p.A * Math.exp(-gamma * t);
+                    x = env * Math.cos(wd * t);
+                    v =
+                      -env * (gamma * Math.cos(wd * t) + wd * Math.sin(wd * t));
+                    a = -(p.k / p.m) * x - (p.b / p.m) * v;
+                  } else {
+                    // Sobreamortiguado / crítico (integración RK4)
+                    const steps = Math.min(1500, Math.ceil(t / 0.01));
+                    const h = steps > 0 ? t / steps : 0;
+                    x = p.A;
+                    v = 0;
+                    for (let i = 0; i < steps; i++) {
+                      const acc = -(p.k / p.m) * x - (p.b / p.m) * v;
+                      v += acc * h;
+                      x += v * h;
+                    }
+                    a = -(p.k / p.m) * x - (p.b / p.m) * v;
+                  }
+                  const Fel = -p.k * x;
+                  const Epe = 0.5 * p.k * x * x;
+                  const Ec = 0.5 * p.m * v * v;
+                  const Em = Epe + Ec;
+                  const T = (2 * Math.PI) / w0;
+                  const f = 1 / T;
+                  return { t, x, v, a, Fel, Epe, Ec, Em, w0, T, f };
+                },
+                mathPanel(p, t) {
+                  const s = this.evaluate(p, t);
+                  const damped = p.b > 0;
+                  return {
+                    theory: damped
+                      ? `m\\frac{d^2x}{dt^2} + b\\frac{dx}{dt} + kx = 0 \\qquad \\omega_0 = \\sqrt{\\frac{k}{m}} \\qquad T = \\frac{2\\pi}{\\omega_0}`
+                      : `F_e = -k x \\qquad \\omega = \\sqrt{\\frac{k}{m}} \\qquad T = 2\\pi\\sqrt{\\frac{m}{k}} \\qquad x(t) = A\\cos(\\omega t)`,
+                    conditions: damped
+                      ? "Oscilador armónico amortiguado con fuerza disipativa proporcional a la velocidad."
+                      : "Movimiento Armónico Simple (MAS) ideal sin rozamiento; energía mecánica constante.",
+                    substitution: `\\omega_0 = \\sqrt{\\frac{${p.k}}{${p.m}}} = ${s.w0.toFixed(2)}\\text{ rad/s}, \\quad T = \\frac{2\\pi}{${s.w0.toFixed(2)}} = ${s.T.toFixed(2)}\\text{ s} \\\\ F_e(${t.toFixed(2)}) = -(${p.k})(${s.x.toFixed(3)}) = ${s.Fel.toFixed(2)}\\text{ N}`,
+                    result: `x = ${s.x.toFixed(3)}\\text{ m} \\;|\\; v = ${s.v.toFixed(2)}\\text{ m/s} \\;|\\; T = ${s.T.toFixed(2)}\\text{ s} \\;|\\; E_m = ${s.Em.toFixed(2)}\\text{ J}`,
+                    interpretation: damped
+                      ? `El amortiguamiento disipa energía gradualmente. En t = ${t.toFixed(2)} s la elongación es ${s.x.toFixed(3)} m y la energía mecánica restante es ${s.Em.toFixed(2)} J.`
+                      : `El sistema oscila con periodo T = ${s.T.toFixed(2)} s (f = ${s.f.toFixed(2)} Hz), intercambiando continuamente energía cinética y potencial elástica (E_m = ${s.Em.toFixed(2)} J).`,
+                  };
+                },
+              },
+              springBlockCollision: {
+                title: "Bloque contra Muelle con Rozamiento (UD3)",
+                desc: "Frenado de un bloque con velocidad v₀ al comprimir un muelle sobre suelo rugoso.",
+                params: [
+                  {
+                    id: "m",
+                    label: "Masa del bloque m",
+                    unit: "kg",
+                    min: 0.1,
+                    max: 10,
+                    step: 0.1,
+                    default: 0.8,
+                  },
+                  {
+                    id: "v0",
+                    label: "Velocidad al contacto v₀",
+                    unit: "m/s",
+                    min: 0.2,
+                    max: 10,
+                    step: 0.1,
+                    default: 1.2,
+                  },
+                  {
+                    id: "k",
+                    label: "Constante del muelle k",
+                    unit: "N/m",
+                    min: 10,
+                    max: 300,
+                    step: 5,
+                    default: 50,
+                  },
+                  {
+                    id: "muk",
+                    label: "Rozamiento cinético μₖ",
+                    unit: "",
+                    min: 0,
+                    max: 1.2,
+                    step: 0.05,
+                    default: 0.5,
+                  },
+                ],
+                charts: ["x(t)", "v(t)", "Energías(t)"],
+                evaluate(p, t) {
+                  const g = 9.81;
+                  const fk = p.muk * p.m * g;
+                  // ½ k x_max^2 + fk * x_max - ½ m v0^2 = 0
+                  const aCoef = 0.5 * p.k;
+                  const bCoef = fk;
+                  const cCoef = -0.5 * p.m * p.v0 * p.v0;
+                  const xMax =
+                    (-bCoef + Math.sqrt(bCoef * bCoef - 4 * aCoef * cCoef)) /
+                    (2 * aCoef);
+                  const xMaxIdeal = p.v0 * Math.sqrt(p.m / p.k);
+
+                  // Simulación numérica RK4 hasta detenerse
+                  const dt = 0.005;
+                  const steps = Math.min(2000, Math.ceil(t / dt));
+                  const h = steps > 0 ? t / steps : 0;
+                  let x = 0,
+                    v = p.v0;
+                  for (let i = 0; i < steps; i++) {
+                    if (v <= 0 && x > 0) {
+                      v = 0;
+                      break;
+                    }
+                    const acc = (-p.k * x - fk) / p.m;
+                    v += acc * h;
+                    if (v < 0) {
+                      v = 0;
+                      break;
+                    }
+                    x += v * h;
+                  }
+                  const Ec = 0.5 * p.m * v * v;
+                  const Epe = 0.5 * p.k * x * x;
+                  const Wfr = -fk * x;
+                  return { t, x, v, Ec, Epe, Wfr, fk, xMax, xMaxIdeal };
+                },
+                mathPanel(p, t) {
+                  const s = this.evaluate(p, t);
+                  return {
+                    theory: `\\Delta E_c + \\Delta E_{pe} = -f_k x_{\\max} \\implies \\frac{1}{2}k x_{\\max}^2 + \\mu_k m g x_{\\max} - \\frac{1}{2}m v_0^2 = 0`,
+                    conditions:
+                      "Válido durante la fase de compresión hasta que v = 0 (instante de máxima deformación).",
+                    substitution: `f_k = (${p.muk})(${p.m})(9.81) = ${s.fk.toFixed(2)}\\text{ N} \\\\ 25 x_{\\max}^2 + ${s.fk.toFixed(2)} x_{\\max} - ${(0.5 * p.m * p.v0 * p.v0).toFixed(3)} = 0`,
+                    result: `x_{\\max} = ${s.xMax.toFixed(3)}\\text{ m} \\;(${(s.xMax * 100).toFixed(1)}\\text{ cm}) \\quad|\\quad x_{\\max,\\text{ideal}} = ${(s.xMaxIdeal * 100).toFixed(1)}\\text{ cm}`,
+                    interpretation: `Con rozamiento μₖ = ${p.muk}, el muelle se comprime ${(s.xMax * 100).toFixed(1)} cm (frente a ${(s.xMaxIdeal * 100).toFixed(1)} cm sin fricción), disipándose ${Math.abs(s.fk * s.xMax).toFixed(3)} J por calor.`,
+                  };
+                },
+              },
+              springSeriesParallel: {
+                title: "Asociación de Muelles: Serie y Paralelo",
+                desc: "Cálculo de constante elástica equivalente k_eq y elongación bajo carga.",
+                params: [
+                  {
+                    id: "k1",
+                    label: "Constante muelle k₁",
+                    unit: "N/m",
+                    min: 10,
+                    max: 300,
+                    step: 10,
+                    default: 100,
+                  },
+                  {
+                    id: "k2",
+                    label: "Constante muelle k₂",
+                    unit: "N/m",
+                    min: 10,
+                    max: 300,
+                    step: 10,
+                    default: 200,
+                  },
+                  {
+                    id: "mode",
+                    label: "Modo (1=Serie, 2=Paralelo)",
+                    unit: "",
+                    min: 1,
+                    max: 2,
+                    step: 1,
+                    default: 1,
+                  },
+                  {
+                    id: "m",
+                    label: "Masa suspendida m",
+                    unit: "kg",
+                    min: 0.5,
+                    max: 30,
+                    step: 0.5,
+                    default: 5,
+                  },
+                ],
+                charts: ["x(t)", "F(x)"],
+                evaluate(p, t) {
+                  const isSeries = Math.round(p.mode) === 1;
+                  const keq = isSeries
+                    ? (p.k1 * p.k2) / (p.k1 + p.k2)
+                    : p.k1 + p.k2;
+                  const g = 9.81;
+                  const F = p.m * g;
+                  const xEq = F / keq;
+                  const w = Math.sqrt(keq / p.m);
+                  const x = xEq * (1 - Math.cos(w * t)); // soltado desde longitud natural
+                  const v = xEq * w * Math.sin(w * t);
+                  const Epe = 0.5 * keq * x * x;
+                  return { t, x, v, keq, xEq, F, Epe, isSeries };
+                },
+                mathPanel(p, t) {
+                  const s = this.evaluate(p, t);
+                  return {
+                    theory: s.isSeries
+                      ? `\\frac{1}{k_{\\text{eq}}} = \\frac{1}{k_1} + \\frac{1}{k_2} \\implies k_{\\text{eq}} = \\frac{k_1 k_2}{k_1 + k_2} \\qquad x_{\\text{eq}} = \\frac{m g}{k_{\\text{eq}}}`
+                      : `k_{\\text{eq}} = k_1 + k_2 \\qquad x_{\\text{eq}} = \\frac{m g}{k_{\\text{eq}}}`,
+                    conditions: s.isSeries
+                      ? "Muelles en serie: ambos soportan la misma fuerza F y se suman sus elongaciones."
+                      : "Muelles en paralelo: ambos sufren la misma elongación x y se suman sus fuerzas.",
+                    substitution: s.isSeries
+                      ? `k_{\\text{eq}} = \\frac{(${p.k1})(${p.k2})}{${p.k1} + ${p.k2}} = ${s.keq.toFixed(2)}\\text{ N/m}, \\quad x_{\\text{eq}} = \\frac{(${p.m})(9.81)}{${s.keq.toFixed(2)}}`
+                      : `k_{\\text{eq}} = ${p.k1} + ${p.k2} = ${s.keq.toFixed(2)}\\text{ N/m}, \\quad x_{\\text{eq}} = \\frac{(${p.m})(9.81)}{${s.keq.toFixed(2)}}`,
+                    result: `k_{\\text{eq}} = ${s.keq.toFixed(2)}\\text{ N/m} \\quad|\\quad x_{\\text{eq}} = ${s.xEq.toFixed(3)}\\text{ m} \\quad|\\quad E_{pe}(t) = ${s.Epe.toFixed(2)}\\text{ J}`,
+                    interpretation: s.isSeries
+                      ? `En serie el sistema es más blando que cada muelle individual (k_eq = ${s.keq.toFixed(2)} N/m), estirándose ${s.xEq.toFixed(3)} m en el equilibrio.`
+                      : `En paralelo aumenta la rigidez total (k_eq = ${s.keq.toFixed(2)} N/m), reduciendo el estiramiento de equilibrio a ${s.xEq.toFixed(3)} m.`,
+                  };
+                },
+              },
+            },
+          },
+          E: {
+            name: "Funciones Matemáticas x(t), v(t), a(t)",
+            submodules: {
+              calculus: {
+                title: "Cálculo Diferencial e Integral en Cinemática",
+                desc: "Introduce x(t), v(t) o a(t) y obtén las magnitudes derivadas e integrales.",
+                params: [
+                  {
+                    id: "x0",
+                    label: "Condición inicial x(0) = x₀",
+                    unit: "m",
+                    min: -50,
+                    max: 50,
+                    step: 0.5,
+                    default: 1,
+                  },
+                  {
+                    id: "v0",
+                    label: "Condición inicial v(0) = v₀",
+                    unit: "m/s",
+                    min: -30,
+                    max: 30,
+                    step: 0.5,
+                    default: 3,
+                  },
+                  {
+                    id: "tMax",
+                    label: "Intervalo temporal [0, t_max]",
+                    unit: "s",
+                    min: 2,
+                    max: 15,
+                    step: 1,
+                    default: 6,
+                  },
+                ],
+                charts: ["x(t)", "v(t)", "a(t)"],
+                evaluate(p, t, customFnState) {
+                  const { type, expr, compiled } = customFnState;
+                  if (!compiled || !compiled.fn) {
+                    return { t, x: 0, v: 0, a: 0, error: true };
+                  }
+                  const fn = compiled.fn;
+                  let x = 0,
+                    v = 0,
+                    a = 0;
+                  try {
+                    if (type === "x") {
+                      x = fn(t);
+                      v = SymbolicMathEngine.numDerivative(fn, t);
+                      a = SymbolicMathEngine.numSecondDerivative(fn, t);
+                    } else if (type === "v") {
+                      v = fn(t);
+                      x = p.x0 + SymbolicMathEngine.numIntegral(fn, 0, t, 160);
+                      a = SymbolicMathEngine.numDerivative(fn, t);
+                    } else if (type === "a") {
+                      a = fn(t);
+                      v = p.v0 + SymbolicMathEngine.numIntegral(fn, 0, t, 160);
+                      // Doble integral numérica para x(t)
+                      const vFunc = (tau) =>
+                        p.v0 + SymbolicMathEngine.numIntegral(fn, 0, tau, 80);
+                      x =
+                        p.x0 + SymbolicMathEngine.numIntegral(vFunc, 0, t, 80);
+                    }
+                  } catch (e) {
+                    return { t, x: 0, v: 0, a: 0, error: true };
+                  }
+                  return { t, x, v, a, error: false };
+                },
+                mathPanel(p, t, customFnState) {
+                  const s = this.evaluate(p, t, customFnState);
+                  const { type, expr } = customFnState;
+                  const latexIn = SymbolicMathEngine.toLatex(expr);
+
+                  if (type === "x") {
+                    const d1 = SymbolicMathEngine.symbolicDerivative(expr);
+                    const d2 = SymbolicMathEngine.symbolicDerivative(
+                      d1.replace(/\\cdot/g, "*").replace(/\{|\}/g, ""),
+                    );
+                    return {
+                      theory: `x(t) = ${latexIn} \\qquad v(t) = \\frac{dx(t)}{dt} = ${d1} \\qquad a(t) = \\frac{dv(t)}{dt} = ${d2}`,
+                      conditions:
+                        "Cálculo simbólico exacto para funciones elementales y diferenciación central de orden O(h⁴).",
+                      substitution: `\\text{Evaluando en } t = ${t.toFixed(2)}\\text{ s}: \\quad x(${t.toFixed(2)}), \\; v(${t.toFixed(2)}), \\; a(${t.toFixed(2)})`,
+                      result: `x(${t.toFixed(2)}) = ${s.x.toFixed(2)}\\text{ m} \\;|\\; v(${t.toFixed(2)}) = ${s.v.toFixed(2)}\\text{ m/s} \\;|\\; a(${t.toFixed(2)}) = ${s.a.toFixed(2)}\\text{ m/s}^2`,
+                      interpretation: `La velocidad v(t) representa la pendiente de la recta tangente a x(t), y la aceleración a(t) indica la concavidad de la trayectoria.`,
+                    };
+                  } else if (type === "v") {
+                    const intX = SymbolicMathEngine.symbolicIntegral(
+                      expr,
+                      "x_0",
+                    );
+                    const derA = SymbolicMathEngine.symbolicDerivative(expr);
+                    return {
+                      theory: `v(t) = ${latexIn} \\qquad x(t) = x_0 + \\int_0^t v(\\tau)\\,d\\tau = ${intX} \\qquad a(t) = \\frac{dv(t)}{dt} = ${derA}`,
+                      conditions: `Integración definida con condición inicial x(0) = ${p.x0} m (Regla compuesta de Simpson).`,
+                      substitution: `x(${t.toFixed(2)}) = ${p.x0} + \\int_0^{${t.toFixed(2)}} \\left(${latexIn}\\right) d\\tau`,
+                      result: `x(${t.toFixed(2)}) = ${s.x.toFixed(2)}\\text{ m} \\;|\\; v(${t.toFixed(2)}) = ${s.v.toFixed(2)}\\text{ m/s} \\;|\\; a(${t.toFixed(2)}) = ${s.a.toFixed(2)}\\text{ m/s}^2`,
+                      interpretation: `El desplazamiento Δx = ${(s.x - p.x0).toFixed(2)} m corresponde geométricamente al área bajo la curva v(t) entre 0 y ${t.toFixed(2)} s.`,
+                    };
+                  } else {
+                    const intV = SymbolicMathEngine.symbolicIntegral(
+                      expr,
+                      "v_0",
+                    );
+                    return {
+                      theory: `a(t) = ${latexIn} \\qquad v(t) = v_0 + \\int_0^t a(\\tau)\\,d\\tau = ${intV} \\qquad x(t) = x_0 + \\int_0^t v(\\tau)\\,d\\tau`,
+                      conditions: `Doble integración con condiciones iniciales x₀ = ${p.x0} m y v₀ = ${p.v0} m/s.`,
+                      substitution: `v(${t.toFixed(2)}) = ${p.v0} + \\int_0^{${t.toFixed(2)}} \\left(${latexIn}\\right) d\\tau`,
+                      result: `x(${t.toFixed(2)}) = ${s.x.toFixed(2)}\\text{ m} \\;|\\; v(${t.toFixed(2)}) = ${s.v.toFixed(2)}\\text{ m/s} \\;|\\; a(${t.toFixed(2)}) = ${s.a.toFixed(2)}\\text{ m/s}^2`,
+                      interpretation: `A partir de la aceleración instantánea a(t), la primera integral recupera la velocidad y la segunda determina la posición en el espacio.`,
+                    };
+                  }
+                },
+              },
+            },
+          },
+        };
+
+        return { MODULES };
+      })();
+
+      /* --------------------------------------------------------------------------
+       * 3. BIBLIOTECA DE PRESETS UNIVERSITARIOS (UD1 - UD3) Y ALMACENAMIENTO
+       * -------------------------------------------------------------------------- */
+      const PresetLibrary = (() => {
+        const BUILTIN_PRESETS = [
+          {
+            id: "p1_mrua",
+            name: "1. Vehículo en MRUA (Ejemplo base)",
+            module: "A",
+            sub: "mrua",
+            desc: "Un vehículo parte con velocidad inicial v₀ = 5 m/s y aceleración constante a = 2 m/s². Calcular velocidad y posición a los t = 4 s.",
+            expected: "v(4s) = 13.00 m/s | x(4s) = 36.00 m",
+            params: { x0: 0, v0: 5, a: 2, tMax: 4 },
+            initTime: 4,
+          },
+          {
+            id: "p2_pendiente15",
+            name: "2. Coche en pendiente de 15° (UD2 Diap. 5)",
+            module: "B",
+            sub: "inclined",
+            desc: "Se deja caer un coche por una pendiente de 15° (d = 20 m) con coeficiente de rozamiento μ = 1 (queda en reposo; prueba μ = 0 para deslizamiento).",
+            expected: "Con μ=1: Reposo (a=0) | Con μ=0: t=3.96 s, v=10.09 m/s",
+            params: { m: 1200, theta: 15, Fapp: 0, mus: 1.0, muk: 1.0, d: 20 },
+            initTime: 2,
+          },
+          {
+            id: "p3_bloque30",
+            name: "3. Bloque 15 kg en plano inclinado 30° (UD2 Prob. 2)",
+            module: "B",
+            sub: "inclined",
+            desc: "Un bloque de 15 kg desliza por un plano inclinado de 30° con μ = 0.2 a lo largo de d = 10 m.",
+            expected: "f_r = 25.49 N | a = 3.21 m/s² | t = 2.50 s",
+            params: { m: 15, theta: 30, Fapp: 0, mus: 0.2, muk: 0.2, d: 10 },
+            initTime: 2.5,
+          },
+          {
+            id: "p4_dos_bloques",
+            name: "4. Dos bloques acoplados por cuerda (UD2 Prob. 3)",
+            module: "B",
+            sub: "coupled",
+            desc: "Dos bloques m₁ = 10 kg y m₂ = 15 kg unidos por cuerda ideal son arrastrados por F = 70 N con μ = 0.1.",
+            expected: "a = 1.82 m/s² | T = 28.00 N",
+            params: { m1: 10, m2: 15, F: 70, mu: 0.1 },
+            initTime: 2,
+          },
+          {
+            id: "p5_paracaidista",
+            name: "5. Caída con arrastre: Paracaidista (UD2 Diap. 11)",
+            module: "B",
+            sub: "drag",
+            desc: "Paracaidista de m = 75 kg y área transversal A = 0.70 m² cae en aire hasta alcanzar su velocidad límite v_T.",
+            expected: "v_T ≈ 60 m/s (216 km/h)",
+            params: { m: 75, v0: 0, area: 0.7, Cd: 0.67 },
+            initTime: 10,
+          },
+          {
+            id: "p6_peralte",
+            name: "6. Curva peraltada sin rozamiento (UD2 Diap. 25)",
+            module: "B",
+            sub: "banked",
+            desc: "Vehículo tomando una curva con peralte θ = 30° y radio r = 15 m sin depender de la fricción.",
+            expected: "v_ópt = 9.22 m/s (33.2 km/h)",
+            params: { theta: 30, r: 15, m: 1200 },
+            initTime: 1.5,
+          },
+          {
+            id: "p7_tobogan",
+            name: "7. Tobogán y Energía Mecánica (UD3 Prob. 1)",
+            module: "C",
+            sub: "slide",
+            desc: "Objeto de m = 5 kg lanzado desde h₁ = 5 m con v₀ = 10 m/s sin rozamiento (g = 10 m/s²). Hallar h₂ cuando Ec = 400 J.",
+            expected: "h₂ = 2.00 m | ΔUg = -150 J | Wg = +150 J",
+            params: { m: 5, h1: 5, h2: 2, v0: 10, fk: 0, g: 10 },
+            initTime: 2.5,
+          },
+          {
+            id: "p8_pistola_muelle",
+            name: "8. Pistola de muelle vertical (UD3 Prob. 2)",
+            module: "C",
+            sub: "springGun",
+            desc: "Muelle de k = 200 N/m comprimido x = -2 cm (-0.02 m) dispara verticalmente una flecha de m = 5 g (0.005 kg) con g = 10 m/s².",
+            expected: "Epe = 0.040 J | v = 4.00 m/s | h_max = 0.80 m",
+            params: { k: 200, x0: -0.02, m: 0.005, g: 10 },
+            initTime: 0.55,
+          },
+          {
+            id: "p9_muelle_rozamiento",
+            name: "9. Bloque contra muelle con rozamiento (UD3 Diap. 52)",
+            module: "C",
+            sub: "springBlockCollision",
+            desc: "Bloque de m = 0.8 kg a v₀ = 1.2 m/s impacta contra un muelle de k = 50 N/m sobre superficie con μₖ = 0.5.",
+            expected: "x_max = 0.097 m (9.7 cm) vs 15.2 cm ideal",
+            params: { m: 0.8, v0: 1.2, k: 50, muk: 0.5 },
+            initTime: 0.25,
+          },
+          {
+            id: "p10_funcion_polinomica",
+            name: "10. Cinemática Simbólica: x(t) = 2t² + 3t + 1 (Módulo E)",
+            module: "E",
+            sub: "calculus",
+            desc: "Análisis diferencial de la trayectoria polinómica x(t) = 2t² + 3t + 1 obteniendo v(t) = dx/dt y a(t) = dv/dt.",
+            expected: "v(t) = 4t + 3 | a(t) = 4 m/s²",
+            params: { x0: 1, v0: 3, tMax: 5 },
+            customFn: { type: "x", expr: "2*t^2 + 3*t + 1" },
+            initTime: 2,
+          },
+        ];
+
+        function getAllPresets() {
+          const saved = JSON.parse(
+            localStorage.getItem("fislab_custom_presets") || "[]",
+          );
+          return [...BUILTIN_PRESETS, ...saved];
+        }
+
+        function saveCustomPreset(presetObj) {
+          const saved = JSON.parse(
+            localStorage.getItem("fislab_custom_presets") || "[]",
+          );
+          saved.push(presetObj);
+          localStorage.setItem("fislab_custom_presets", JSON.stringify(saved));
+        }
+
+        return { getAllPresets, saveCustomPreset };
+      })();
+
+      /* --------------------------------------------------------------------------
+       * 4. SISTEMA DE VISUALIZACIÓN CANVAS Y GRÁFICAS (VisualizationSystem)
+       * -------------------------------------------------------------------------- */
+      const VisualizationSystem = (() => {
+        // Dibujo de flecha vectorial con etiqueta
+        function drawVector(ctx, x1, y1, dx, dy, color, label) {
+          const mag = Math.hypot(dx, dy);
+          if (mag < 4) return;
+          const maxLen = 110;
+          const scale = mag > maxLen ? maxLen / mag : 1;
+          const x2 = x1 + dx * scale;
+          const y2 = y1 + dy * scale;
+          const angle = Math.atan2(y2 - y1, x2 - x1);
+          const headLen = 9;
+
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = 2.5;
+          ctx.lineCap = "round";
+
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(x2, y2);
+          ctx.lineTo(
+            x2 - headLen * Math.cos(angle - Math.PI / 6),
+            y2 - headLen * Math.sin(angle - Math.PI / 6),
+          );
+          ctx.lineTo(
+            x2 - headLen * Math.cos(angle + Math.PI / 6),
+            y2 - headLen * Math.sin(angle + Math.PI / 6),
+          );
+          ctx.closePath();
+          ctx.fill();
+
+          if (label) {
+            ctx.font = '600 11px "JetBrains Mono", monospace';
+            ctx.fillText(
+              label,
+              x2 + 6 * Math.cos(angle),
+              y2 + 6 * Math.sin(angle) - 4,
+            );
+          }
+          ctx.restore();
+        }
+
+        // Dibujo de cuadrícula milimetrada de laboratorio
+        function drawLabGrid(ctx, w, h) {
+          ctx.fillStyle = "#070b14";
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.strokeStyle = "rgba(30, 41, 59, 0.45)";
+          ctx.lineWidth = 1;
+          const step = 25;
+          for (let x = 0; x < w; x += step) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+            ctx.stroke();
+          }
+          for (let y = 0; y < h; y += step) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = "rgba(51, 65, 85, 0.5)";
+          for (let x = 0; x < w; x += step * 4) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+            ctx.stroke();
+          }
+          for (let y = 0; y < h; y += step * 4) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+          }
+        }
+
+        // Dibujo de muelle helicoidal realista
+        function drawSpring(ctx, x1, y1, x2, y2, coils = 12, radius = 12) {
+          const dx = x2 - x1;
+          const dy = y2 - y1;
+          const len = Math.hypot(dx, dy);
+          const angle = Math.atan2(dy, dx);
+          ctx.save();
+          ctx.translate(x1, y1);
+          ctx.rotate(angle);
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          const lead = Math.min(12, len * 0.1);
+          ctx.lineTo(lead, 0);
+          const bodyLen = Math.max(10, len - 2 * lead);
+          const step = bodyLen / (coils * 2);
+          for (let i = 1; i < coils * 2; i++) {
+            const px = lead + i * step;
+            const py = (i % 2 === 1 ? -1 : 1) * radius;
+            ctx.lineTo(px, py);
+          }
+          ctx.lineTo(len - lead, 0);
+          ctx.lineTo(len, 0);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Renderizado principal de cada escena física
+        function renderSimulation(canvas, state, evalData) {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const dpr = window.devicePixelRatio || 1;
+          if (
+            canvas.width !== Math.floor(rect.width * dpr) ||
+            canvas.height !== Math.floor(rect.height * dpr)
+          ) {
+            canvas.width = Math.floor(rect.width * dpr);
+            canvas.height = Math.floor(rect.height * dpr);
+          }
+          const ctx = canvas.getContext("2d");
+          ctx.save();
+          ctx.scale(dpr, dpr);
+          const w = rect.width;
+          const h = rect.height;
+
+          drawLabGrid(ctx, w, h);
+
+          const { module, sub, params, showVectors, showFBD } = state;
+
+          // --- ESCENA A.1: MRU / MRUA y MÓDULO E ---
+          if ((module === "A" && sub === "mrua") || module === "E") {
+            const groundY = h * 0.62;
+            // Pista graduada
+            ctx.strokeStyle = "#475569";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(30, groundY);
+            ctx.lineTo(w - 30, groundY);
+            ctx.stroke();
+
+            // Escala dinámica centrada o ajustada
+            const xVal = evalData.x || 0;
+            const span = Math.max(40, Math.abs(xVal) * 1.4 + 20);
+            const pxPerMeter = (w - 80) / span;
+            const originX = w * 0.25;
+
+            // Marcas métricas
+            const stepM = span > 100 ? 20 : span > 40 ? 10 : 5;
+            ctx.fillStyle = "#64748b";
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.textAlign = "center";
+            for (
+              let m = -Math.floor(span);
+              m <= Math.ceil(span * 1.5);
+              m += stepM
+            ) {
+              const mx = originX + m * pxPerMeter;
+              if (mx >= 30 && mx <= w - 30) {
+                ctx.beginPath();
+                ctx.moveTo(mx, groundY);
+                ctx.lineTo(mx, groundY + 7);
+                ctx.stroke();
+                ctx.fillText(`${m}m`, mx, groundY + 19);
+              }
+            }
+
+            // Origen O
+            ctx.fillStyle = "#06b6d4";
+            ctx.beginPath();
+            ctx.arc(originX, groundY, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            const carX = Math.max(
+              35,
+              Math.min(w - 35, originX + xVal * pxPerMeter),
+            );
+            // Vehículo / Móvil
+            ctx.fillStyle = "#3b82f6";
+            ctx.beginPath();
+            ctx.roundRect(carX - 24, groundY - 28, 48, 22, 6);
+            ctx.fill();
+            ctx.fillStyle = "#93c5fd";
+            ctx.beginPath();
+            ctx.roundRect(carX - 14, groundY - 38, 28, 12, 4);
+            ctx.fill();
+            // Ruedas
+            ctx.fillStyle = "#0f172a";
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 2;
+            [carX - 14, carX + 14].forEach((wx) => {
+              ctx.beginPath();
+              ctx.arc(wx, groundY - 5, 5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            });
+
+            if (showVectors) {
+              drawVector(
+                ctx,
+                carX,
+                groundY - 46,
+                evalData.v * 4,
+                0,
+                "#10b981",
+                `v=${evalData.v.toFixed(1)}m/s`,
+              );
+              drawVector(
+                ctx,
+                carX,
+                groundY - 64,
+                evalData.a * 8,
+                0,
+                "#f59e0b",
+                `a=${evalData.a.toFixed(1)}m/s²`,
+              );
+            }
+          }
+
+          // --- ESCENA A.2: LANZAMIENTO PARABÓLICO ---
+          else if (module === "A" && sub === "parabolic") {
+            const groundY = h - 42;
+            const originX = 50;
+            ctx.strokeStyle = "#475569";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(20, groundY);
+            ctx.lineTo(w - 20, groundY);
+            ctx.stroke();
+
+            const maxW = Math.max(20, evalData.xMax * 1.15);
+            const maxH = Math.max(10, evalData.yMax * 1.25);
+            const scaleX = (w - 90) / maxW;
+            const scaleY = (groundY - 40) / maxH;
+            const scale = Math.min(scaleX, scaleY);
+
+            // Trayectoria parabólica punteada
+            ctx.save();
+            ctx.strokeStyle = "rgba(6, 182, 212, 0.45)";
+            ctx.setLineDash([5, 5]);
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            const rad = (params.theta * Math.PI) / 180;
+            const v0x = params.v0 * Math.cos(rad);
+            const v0y = params.v0 * Math.sin(rad);
+            for (let i = 0; i <= 60; i++) {
+              const ti = (evalData.tFlight * i) / 60;
+              const px = originX + v0x * ti * scale;
+              const py =
+                groundY -
+                (params.y0 + v0y * ti - 0.5 * params.g * ti * ti) * scale;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // Torre inicial si y0 > 0
+            if (params.y0 > 0) {
+              ctx.fillStyle = "#334155";
+              ctx.fillRect(
+                originX - 10,
+                groundY - params.y0 * scale,
+                20,
+                params.y0 * scale,
+              );
+            }
+
+            // Proyectil
+            const bx = originX + evalData.x * scale;
+            const by = groundY - evalData.y * scale;
+            ctx.fillStyle = "#06b6d4";
+            ctx.beginPath();
+            ctx.arc(bx, by, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            if (showVectors) {
+              drawVector(
+                ctx,
+                bx,
+                by,
+                evalData.vx * 3,
+                -evalData.vy * 3,
+                "#10b981",
+                `v=${evalData.v.toFixed(1)}`,
+              );
+              drawVector(ctx, bx, by, 0, params.g * 4, "#f43f5e", "g");
+            }
+            if (showFBD) {
+              ctx.fillStyle = "#94a3b8";
+              ctx.font = '10px "JetBrains Mono", monospace';
+              ctx.fillText(
+                `Alcance: ${evalData.xMax.toFixed(1)}m | H_max: ${evalData.yMax.toFixed(1)}m`,
+                originX,
+                22,
+              );
+            }
+          }
+
+          // --- ESCENA A.3: MOVIMIENTO CIRCULAR ---
+          else if (module === "A" && sub === "circular") {
+            const cx = w * 0.5;
+            const cy = h * 0.48;
+            const pixR = Math.min(w, h) * 0.32;
+
+            ctx.strokeStyle = "#334155";
+            ctx.setLineDash([6, 4]);
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, pixR, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Centro
+            ctx.fillStyle = "#94a3b8";
+            ctx.beginPath();
+            ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            const px = cx + pixR * Math.cos(-evalData.theta);
+            const py = cy + pixR * Math.sin(-evalData.theta);
+
+            // Radio vector
+            ctx.strokeStyle = "#475569";
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+
+            // Partícula
+            ctx.fillStyle = "#3b82f6";
+            ctx.beginPath();
+            ctx.arc(px, py, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (showVectors) {
+              // Tangente (sentido antihorario)
+              const tx = Math.sin(-evalData.theta);
+              const ty = -Math.cos(-evalData.theta);
+              // Centrípeta (hacia el centro)
+              const rx = -Math.cos(-evalData.theta);
+              const ry = -Math.sin(-evalData.theta);
+
+              drawVector(
+                ctx,
+                px,
+                py,
+                tx * evalData.v * 6,
+                ty * evalData.v * 6,
+                "#10b981",
+                "v",
+              );
+              drawVector(
+                ctx,
+                px,
+                py,
+                rx * Math.min(75, evalData.ac * 4),
+                ry * Math.min(75, evalData.ac * 4),
+                "#f43f5e",
+                "a_c",
+              );
+              if (Math.abs(evalData.at) > 0.01) {
+                drawVector(
+                  ctx,
+                  px,
+                  py,
+                  tx * evalData.at * 12,
+                  ty * evalData.at * 12,
+                  "#f59e0b",
+                  "a_t",
+                );
+              }
+            }
+          }
+
+          // --- ESCENA B.1: PLANO INCLINADO / HORIZONTAL ---
+          else if (module === "B" && sub === "inclined") {
+            const rad = (params.theta * Math.PI) / 180;
+            const baseLen = Math.min(w * 0.65, 340);
+            const startX = w * 0.18;
+            const groundY = h - 42;
+            const topX = startX;
+            const topY = groundY - baseLen * Math.tan(rad);
+            const botX = startX + baseLen;
+            const botY = groundY;
+
+            // Triángulo del plano inclinado
+            ctx.fillStyle = "rgba(30, 41, 59, 0.8)";
+            ctx.strokeStyle = "#64748b";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(topX, topY);
+            ctx.lineTo(botX, botY);
+            ctx.lineTo(topX, botY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Posición del bloque sobre la rampa
+            const slopeLenPx = Math.hypot(botX - topX, botY - topY);
+            const frac = Math.min(
+              0.88,
+              Math.max(0.12, 0.15 + (evalData.x / params.d) * 0.72),
+            );
+            const bx = topX + (botX - topX) * frac;
+            const by = topY + (botY - topY) * frac;
+
+            ctx.save();
+            ctx.translate(bx, by);
+            ctx.rotate(rad);
+            ctx.fillStyle = "#3b82f6";
+            ctx.strokeStyle = "#93c5fd";
+            ctx.lineWidth = 1.5;
+            ctx.fillRect(-20, -32, 40, 32);
+            ctx.strokeRect(-20, -32, 40, 32);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 10px Inter";
+            ctx.textAlign = "center";
+            ctx.fillText(`${params.m}kg`, 0, -13);
+            ctx.restore();
+
+            // Centro de masa para vectores DCL
+            const cmX = bx + 16 * Math.sin(rad);
+            const cmY = by - 16 * Math.cos(rad);
+
+            if (showVectors) {
+              // Peso vertical mg
+              drawVector(ctx, cmX, cmY, 0, 55, "#f43f5e", "mg");
+              // Normal perpendicular al plano
+              drawVector(
+                ctx,
+                cmX,
+                cmY,
+                55 * Math.cos(rad) * Math.sin(rad),
+                -55 * Math.cos(rad) * Math.cos(rad),
+                "#06b6d4",
+                "N",
+              );
+              // Rozamiento paralelo al plano
+              if (Math.abs(evalData.fr) > 0.1) {
+                const frDir = Math.sign(evalData.fr);
+                drawVector(
+                  ctx,
+                  bx,
+                  by,
+                  frDir * 45 * Math.cos(rad),
+                  frDir * 45 * Math.sin(rad),
+                  "#f59e0b",
+                  "f_r",
+                );
+              }
+              // Fuerza aplicada
+              if (Math.abs(params.Fapp) > 0.1) {
+                const fDir = -Math.sign(params.Fapp);
+                drawVector(
+                  ctx,
+                  cmX,
+                  cmY,
+                  fDir * 45 * Math.cos(rad),
+                  fDir * 45 * Math.sin(rad),
+                  "#10b981",
+                  "F",
+                );
+              }
+            }
+          }
+
+          // --- ESCENA B.2: DOS BLOQUES ACOPLADOS ---
+          else if (module === "B" && sub === "coupled") {
+            const groundY = h * 0.65;
+            ctx.strokeStyle = "#475569";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(25, groundY);
+            ctx.lineTo(w - 25, groundY);
+            ctx.stroke();
+
+            const offset = (evalData.x * 18) % (w - 220);
+            const x1 = 70 + offset;
+            const x2 = x1 + 110;
+
+            // Cuerda
+            ctx.strokeStyle = "#fbbf24";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(x1 + 22, groundY - 18);
+            ctx.lineTo(x2 - 24, groundY - 18);
+            ctx.stroke();
+
+            // Bloque 1
+            ctx.fillStyle = "#6366f1";
+            ctx.fillRect(x1 - 22, groundY - 36, 44, 36);
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 10px Inter";
+            ctx.textAlign = "center";
+            ctx.fillText(`m₁=${params.m1}kg`, x1, groundY - 14);
+
+            // Bloque 2
+            ctx.fillStyle = "#3b82f6";
+            ctx.fillRect(x2 - 24, groundY - 40, 48, 40);
+            ctx.fillStyle = "#fff";
+            ctx.fillText(`m₂=${params.m2}kg`, x2, groundY - 16);
+
+            if (showVectors) {
+              drawVector(
+                ctx,
+                x2 + 24,
+                groundY - 20,
+                60,
+                0,
+                "#10b981",
+                `F=${params.F}N`,
+              );
+              drawVector(
+                ctx,
+                x1 + 22,
+                groundY - 24,
+                38,
+                0,
+                "#f59e0b",
+                `T=${evalData.T.toFixed(1)}N`,
+              );
+              drawVector(ctx, x2 - 24, groundY - 12, -38, 0, "#f59e0b", "T");
+            }
+          }
+
+          // --- ESCENA B.3: CAÍDA CON ARRASTRE ---
+          else if (module === "B" && sub === "drag") {
+            const cx = w * 0.45;
+            const cy = h * 0.48;
+            // Líneas de flujo de aire animadas hacia arriba
+            const flowOffset = (evalData.y * 8) % 40;
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+            ctx.lineWidth = 1.5;
+            for (let lx = cx - 90; lx <= cx + 90; lx += 30) {
+              if (Math.abs(lx - cx) < 22) continue;
+              for (let ly = 20; ly < h - 20; ly += 40) {
+                const yPos = ((ly - flowOffset + h) % (h - 40)) + 20;
+                ctx.beginPath();
+                ctx.moveTo(lx, yPos);
+                ctx.lineTo(lx, yPos - 14);
+                ctx.stroke();
+              }
+            }
+            // Cuerpo cayendo
+            ctx.fillStyle = "#06b6d4";
+            ctx.beginPath();
+            ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "bold 10px Inter";
+            ctx.textAlign = "center";
+            ctx.fillText(`${params.m}kg`, cx, cy + 3);
+
+            if (showVectors) {
+              const mgLen = 65;
+              const rLen = Math.min(110, (evalData.R / evalData.Fg) * mgLen);
+              drawVector(
+                ctx,
+                cx,
+                cy + 18,
+                0,
+                mgLen,
+                "#f43f5e",
+                `mg=${evalData.Fg.toFixed(0)}N`,
+              );
+              drawVector(
+                ctx,
+                cx,
+                cy - 18,
+                0,
+                -rLen,
+                "#f59e0b",
+                `R=${evalData.R.toFixed(0)}N`,
+              );
+            }
+          }
+
+          // --- ESCENA B.4: CURVA PERALTADA ---
+          else if (module === "B" && sub === "banked") {
+            const rad = (params.theta * Math.PI) / 180;
+            const cx = w * 0.5;
+            const cy = h * 0.58;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(-rad);
+            // Calzada
+            ctx.fillStyle = "#334155";
+            ctx.fillRect(-130, 0, 260, 14);
+            // Coche vista trasera
+            ctx.fillStyle = "#3b82f6";
+            ctx.beginPath();
+            ctx.roundRect(-28, -32, 56, 26, 6);
+            ctx.fill();
+            ctx.fillStyle = "#0f172a";
+            ctx.fillRect(-22, -6, 10, 6);
+            ctx.fillRect(12, -6, 10, 6);
+            ctx.restore();
+
+            if (showVectors) {
+              drawVector(ctx, cx, cy - 16, 0, 60, "#f43f5e", "mg");
+              drawVector(
+                ctx,
+                cx,
+                cy - 16,
+                -65 * Math.sin(rad),
+                -65 * Math.cos(rad),
+                "#06b6d4",
+                "N",
+              );
+              drawVector(
+                ctx,
+                cx,
+                cy - 16,
+                -65 * Math.sin(rad),
+                0,
+                "#10b981",
+                "Fc = N·sinθ",
+              );
+            }
+          }
+
+          // --- ESCENA C.1: TOBOGÁN Y ENERGÍA ---
+          else if (module === "C" && sub === "slide") {
+            const padX = 55,
+              groundY = h - 38;
+            const maxH = Math.max(params.h1, params.h2, 5) * 1.2;
+            const scaleY = (groundY - 40) / maxH;
+            const xStart = padX,
+              yStart = groundY - params.h1 * scaleY;
+            const xEnd = w - padX,
+              yEnd = groundY - params.h2 * scaleY;
+
+            // Perfil suave del tobogán
+            ctx.strokeStyle = "#06b6d4";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            for (let i = 0; i <= 50; i++) {
+              const u = i / 50;
+              const px = xStart + (xEnd - xStart) * u;
+              const hu =
+                params.h1 + (params.h2 - params.h1) * (u * u * (3 - 2 * u));
+              const py = groundY - hu * scaleY;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // Suelo base
+            ctx.strokeStyle = "#475569";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(25, groundY);
+            ctx.lineTo(w - 25, groundY);
+            ctx.stroke();
+
+            // Partícula deslizándose
+            const bx = xStart + (xEnd - xStart) * evalData.u;
+            const by = groundY - evalData.h * scaleY - 10;
+            ctx.fillStyle = "#f59e0b";
+            ctx.beginPath();
+            ctx.arc(bx, by, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Barras de energía en vivo (Ec, Ug, Em)
+            const barX = w - 135,
+              barY = 22;
+            const eMax = Math.max(1, evalData.Emi);
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillText(`Ec: ${evalData.Ec.toFixed(0)}J`, barX, barY);
+            ctx.fillStyle = "#10b981";
+            ctx.fillRect(barX + 68, barY - 8, (evalData.Ec / eMax) * 55, 8);
+
+            ctx.fillStyle = "#94a3b8";
+            ctx.fillText(`Ug: ${evalData.Ug.toFixed(0)}J`, barX, barY + 14);
+            ctx.fillStyle = "#3b82f6";
+            ctx.fillRect(barX + 68, barY + 6, (evalData.Ug / eMax) * 55, 8);
+          }
+
+          // --- ESCENA C.2: PISTOLA DE MUELLE VERTICAL ---
+          else if (module === "C" && sub === "springGun") {
+            const cx = w * 0.45;
+            const baseY = h - 30;
+            const eqY = baseY - 75;
+            const maxH = Math.max(1, evalData.hMax * 1.25);
+            const scaleY = (eqY - 35) / maxH;
+
+            // Cañón guía
+            ctx.strokeStyle = "#475569";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(cx - 18, eqY - 20, 36, 95);
+
+            const objY =
+              evalData.y < 0
+                ? eqY + Math.abs(evalData.y / params.x0) * 45
+                : eqY - evalData.y * scaleY;
+
+            const springTop = Math.max(eqY, objY + 8);
+            drawSpring(ctx, cx, baseY, cx, springTop, 8, 11);
+
+            ctx.fillStyle = "#10b981";
+            ctx.beginPath();
+            ctx.arc(cx, objY, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (showVectors && Math.abs(evalData.v) > 0.05) {
+              drawVector(
+                ctx,
+                cx + 16,
+                objY,
+                0,
+                -evalData.v * 12,
+                "#10b981",
+                `v=${evalData.v.toFixed(1)}m/s`,
+              );
+            }
+          }
+
+          // --- ESCENA C.3: POTENCIA / ESCALERA ---
+          else if (module === "C" && sub === "power") {
+            const x1 = 70,
+              y1 = h - 45;
+            const x2 = w - 90,
+              y2 = 55;
+            ctx.strokeStyle = "#06b6d4";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            const u = evalData.yNow / params.h;
+            const bx = x1 + (x2 - x1) * u;
+            const by = y1 + (y2 - y1) * u - 14;
+            ctx.fillStyle = "#3b82f6";
+            ctx.fillRect(bx - 18, by - 14, 36, 24);
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 10px Inter";
+            ctx.textAlign = "center";
+            ctx.fillText(`${params.mTotal}kg`, bx, by + 2);
+          }
+
+          // --- ESCENA D.1 & D.2: OSCILADOR Y CHOQUE CON MUELLE ---
+          else if (
+            module === "D" &&
+            (sub === "oscillator" || sub === "springBlockCollision")
+          ) {
+            const wallX = 50;
+            const groundY = h * 0.62;
+            const eqX = sub === "oscillator" ? w * 0.52 : w * 0.42;
+            const scaleX = sub === "oscillator" ? 110 : 280;
+            const blockX = eqX + evalData.x * scaleX;
+
+            // Pared y suelo
+            ctx.fillStyle = "#334155";
+            ctx.fillRect(wallX - 14, groundY - 80, 14, 80);
+            ctx.strokeStyle = "#475569";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(wallX - 14, groundY);
+            ctx.lineTo(w - 30, groundY);
+            ctx.stroke();
+
+            // Línea de equilibrio x=0
+            ctx.strokeStyle = "rgba(6, 182, 212, 0.5)";
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(eqX, groundY - 70);
+            ctx.lineTo(eqX, groundY + 18);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = "#06b6d4";
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.textAlign = "center";
+            ctx.fillText("x = 0", eqX, groundY + 28);
+
+            // Muelle
+            const springEnd =
+              sub === "oscillator"
+                ? blockX - 22
+                : Math.max(wallX + 20, blockX - 22);
+            drawSpring(
+              ctx,
+              wallX,
+              groundY - 22,
+              springEnd,
+              groundY - 22,
+              14,
+              13,
+            );
+
+            // Bloque
+            ctx.fillStyle = "#8b5cf6";
+            ctx.fillRect(blockX - 22, groundY - 44, 44, 44);
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 10px Inter";
+            ctx.fillText(`${params.m}kg`, blockX, groundY - 18);
+
+            if (showVectors) {
+              const fe = -params.k * evalData.x;
+              drawVector(
+                ctx,
+                blockX,
+                groundY - 54,
+                fe * 1.2,
+                0,
+                "#f59e0b",
+                `Fe=${fe.toFixed(1)}N`,
+              );
+              drawVector(
+                ctx,
+                blockX,
+                groundY - 70,
+                evalData.v * 20,
+                0,
+                "#10b981",
+                `v=${evalData.v.toFixed(2)}m/s`,
+              );
+            }
+          }
+
+          // --- ESCENA D.3: MUELLES SERIE / PARALELO ---
+          else if (
+            module === "D" &&
+            (sub === "springBlockCollision") === false &&
+            sub === "springSeriesParallel"
+          ) {
+            const cx = w * 0.5;
+            const ceilY = 30;
+            const eqY = 120 + evalData.x * 160;
+            ctx.fillStyle = "#334155";
+            ctx.fillRect(cx - 70, ceilY - 10, 140, 10);
+
+            if (evalData.isSeries) {
+              const midY = ceilY + (eqY - ceilY) * 0.5;
+              drawSpring(ctx, cx, ceilY, cx, midY, 7, 10);
+              drawSpring(ctx, cx, midY, cx, eqY, 7, 10);
+            } else {
+              drawSpring(ctx, cx - 28, ceilY, cx - 28, eqY, 10, 9);
+              drawSpring(ctx, cx + 28, ceilY, cx + 28, eqY, 10, 9);
+              ctx.strokeStyle = "#94a3b8";
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.moveTo(cx - 35, eqY);
+              ctx.lineTo(cx + 35, eqY);
+              ctx.stroke();
+            }
+            ctx.fillStyle = "#3b82f6";
+            ctx.fillRect(cx - 24, eqY, 48, 38);
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 10px Inter";
+            ctx.textAlign = "center";
+            ctx.fillText(`${params.m}kg`, cx, eqY + 22);
+          }
+
+          ctx.restore();
+        }
+
+        // Renderizado de Gráfica Temporal Interactiva con cursor sincronizado
+        function renderGraph(
+          canvas,
+          seriesData,
+          currentT,
+          tMax,
+          activeChartName,
+        ) {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const dpr = window.devicePixelRatio || 1;
+          if (
+            canvas.width !== Math.floor(rect.width * dpr) ||
+            canvas.height !== Math.floor(rect.height * dpr)
+          ) {
+            canvas.width = Math.floor(rect.width * dpr);
+            canvas.height = Math.floor(rect.height * dpr);
+          }
+          const ctx = canvas.getContext("2d");
+          ctx.save();
+          ctx.scale(dpr, dpr);
+          const w = rect.width;
+          const h = rect.height;
+
+          ctx.fillStyle = "#070b14";
+          ctx.fillRect(0, 0, w, h);
+
+          if (!seriesData || seriesData.length === 0) {
+            ctx.restore();
+            return;
+          }
+
+          const padL = 46,
+            padR = 16,
+            padT = 18,
+            padB = 26;
+          const plotW = w - padL - padR;
+          const plotH = h - padT - padB;
+
+          // Determinar rango Y global de las curvas activas
+          let minY = Infinity,
+            maxY = -Infinity;
+          seriesData.forEach((s) => {
+            s.points.forEach((pt) => {
+              if (pt.y < minY) minY = pt.y;
+              if (pt.y > maxY) maxY = pt.y;
+            });
+          });
+          if (!Number.isFinite(minY) || !Number.isFinite(maxY)) {
+            minY = -1;
+            maxY = 1;
+          }
+          if (Math.abs(maxY - minY) < 1e-4) {
+            minY -= 1;
+            maxY += 1;
+          }
+          const marginY = (maxY - minY) * 0.12;
+          minY -= marginY;
+          maxY += marginY;
+
+          const toPxX = (t) => padL + (t / tMax) * plotW;
+          const toPxY = (y) =>
+            padT + plotH - ((y - minY) / (maxY - minY)) * plotH;
+
+          // Ejes y rejilla
+          ctx.strokeStyle = "rgba(51, 65, 85, 0.45)";
+          ctx.lineWidth = 1;
+          for (let i = 0; i <= 4; i++) {
+            const gy = padT + (plotH * i) / 4;
+            ctx.beginPath();
+            ctx.moveTo(padL, gy);
+            ctx.lineTo(w - padR, gy);
+            ctx.stroke();
+            const val = maxY - ((maxY - minY) * i) / 4;
+            ctx.fillStyle = "#64748b";
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.textAlign = "right";
+            ctx.fillText(val.toFixed(1), padL - 6, gy + 3);
+          }
+
+          // Línea cero si está en rango
+          if (minY < 0 && maxY > 0) {
+            const y0 = toPxY(0);
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.4)";
+            ctx.beginPath();
+            ctx.moveTo(padL, y0);
+            ctx.lineTo(w - padR, y0);
+            ctx.stroke();
+          }
+
+          // Etiquetas eje X (tiempo)
+          ctx.textAlign = "center";
+          for (let i = 0; i <= 5; i++) {
+            const tv = (tMax * i) / 5;
+            const gx = toPxX(tv);
+            ctx.fillStyle = "#64748b";
+            ctx.fillText(`${tv.toFixed(1)}s`, gx, h - 8);
+          }
+
+          // Dibujar cada serie
+          seriesData.forEach((serie, idx) => {
+            ctx.strokeStyle = serie.color;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            serie.points.forEach((pt, i) => {
+              const px = toPxX(pt.t);
+              const py = toPxY(pt.y);
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            });
+            ctx.stroke();
+
+            // Leyenda superior
+            ctx.fillStyle = serie.color;
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
+            ctx.textAlign = "left";
+            ctx.fillText(`● ${serie.label}`, padL + 8 + idx * 105, 13);
+          });
+
+          // Cursor vertical sincronizado con t actual
+          const curX = Math.max(padL, Math.min(w - padR, toPxX(currentT)));
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(curX, padT);
+          ctx.lineTo(curX, padT + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Puntos destacados en currentT
+          seriesData.forEach((serie) => {
+            // Buscar punto más cercano
+            let closest = serie.points[0];
+            for (let pt of serie.points) {
+              if (Math.abs(pt.t - currentT) < Math.abs(closest.t - currentT))
+                closest = pt;
+            }
+            if (closest) {
+              const py = toPxY(closest.y);
+              ctx.fillStyle = serie.color;
+              ctx.beginPath();
+              ctx.arc(curX, py, 4.5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle = "#0f172a";
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+          });
+
+          ctx.restore();
+          return { padL, plotW };
+        }
+
+        return { renderSimulation, drawVector, renderGraph };
+      })();
+
+      /* --------------------------------------------------------------------------
+       * 5. CONTROLADOR DE INTERFAZ Y BUCLE DE SIMULACIÓN (UIController)
+       * -------------------------------------------------------------------------- */
+      const UIController = (() => {
+        const state = {
+          module: "A",
+          sub: "mrua",
+          params: {},
+          t: 0,
+          isPlaying: true,
+          speed: 1.0,
+          showVectors: true,
+          showFBD: true,
+          activeChartIndex: 0,
+          customFn: {
+            type: "x",
+            expr: "2*t^2 + 3*t + 1",
+            compiled: SymbolicMathEngine.compileExpression("2*t^2 + 3*t + 1"),
+          },
+        };
+
+        let lastFrameTime = null;
+        let cachedSeries = [];
+
+        // Inicialización de la aplicación
+        function init() {
+          populatePresetSelector();
+          bindGlobalEvents();
+          loadModule("A", "mrua");
+          requestAnimationFrame(loop);
+        }
+
+        function populatePresetSelector() {
+          const sel = document.getElementById("presetSelector");
+          sel.innerHTML =
+            '<option value="" class="bg-slate-900">-- Seleccionar Ejercicio Universitario (UD1-UD3) --</option>';
+          PresetLibrary.getAllPresets().forEach((p) => {
+            const opt = document.createElement("option");
+            opt.value = p.id;
+            opt.textContent = p.name;
+            opt.className = "bg-slate-900 text-slate-200";
+            sel.appendChild(opt);
+          });
+        }
+
+        function loadModule(modKey, subKey = null) {
+          state.module = modKey;
+          const modObj = PhysicsEngine.MODULES[modKey];
+          const subKeys = Object.keys(modObj.submodules);
+          state.sub = subKey && modObj.submodules[subKey] ? subKey : subKeys[0];
+
+          // Actualizar pestañas de navegación
+          document.querySelectorAll(".mod-tab").forEach((btn) => {
+            const active = btn.dataset.module === modKey;
+            btn.className = active
+              ? "mod-tab active px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition whitespace-nowrap bg-blue-600 text-white shadow-md shadow-blue-600/20"
+              : "mod-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition whitespace-nowrap bg-slate-800/70 text-slate-300 hover:bg-slate-800";
+          });
+
+          document.getElementById("moduleBadge").textContent =
+            `Módulo ${modKey}`;
+
+          // Renderizar botones de submódulos
+          const subContainer = document.getElementById("subModuleSelector");
+          subContainer.innerHTML = "";
+          subKeys.forEach((k) => {
+            const sObj = modObj.submodules[k];
+            const btn = document.createElement("button");
+            const isSelected = k === state.sub;
+            btn.className = isSelected
+              ? "text-left p-2.5 rounded-xl bg-blue-600/20 border border-blue-500/50 text-white transition"
+              : "text-left p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-slate-700 text-slate-300 transition";
+            btn.innerHTML = `<div class="text-xs font-bold">${sObj.title}</div><div class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">${sObj.desc}</div>`;
+            btn.onclick = () => loadModule(modKey, k);
+            subContainer.appendChild(btn);
+          });
+
+          // Mostrar/ocultar herramientas específicas
+          document
+            .getElementById("materialSelectorContainer")
+            .classList.toggle(
+              "hidden",
+              !(modKey === "B" && state.sub === "inclined"),
+            );
+          document
+            .getElementById("functionEditorContainer")
+            .classList.toggle("hidden", modKey !== "E");
+
+          // Inicializar parámetros por defecto del submódulo
+          const subObj = modObj.submodules[state.sub];
+          state.params = {};
+          subObj.params.forEach((p) => {
+            state.params[p.id] = p.default;
+          });
+          state.t = 0;
+          state.activeChartIndex = 0;
+
+          buildParameterControls(subObj);
+          buildChartTabs(subObj);
+          recomputeGraphSeries();
+          updateAllViews();
+        }
+
+        function buildParameterControls(subObj) {
+          const container = document.getElementById("paramsContainer");
+          container.innerHTML = "";
+
+          subObj.params.forEach((param) => {
+            const row = document.createElement("div");
+            row.className =
+              "p-2.5 rounded-xl bg-slate-900/80 border border-slate-800/90";
+            row.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <label for="inp_${param.id}" class="text-xs font-medium text-slate-300">${param.label}</label>
+                        <div class="flex items-center gap-1">
+                            <input id="num_${param.id}" type="number" step="${param.step}" value="${state.params[param.id]}"
+                                class="w-20 bg-slate-950 border border-slate-700 focus:border-blue-500 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-cyan-300 focus:outline-none">
+                            <span class="text-[11px] font-mono text-slate-400 w-9">${param.unit}</span>
+                        </div>
+                    </div>
+                    <input id="rng_${param.id}" type="range" min="${param.min}" max="${param.max}" step="${param.step}" value="${state.params[param.id]}" class="w-full">
+                `;
+            container.appendChild(row);
+
+            const numEl = row.querySelector(`#num_${param.id}`);
+            const rngEl = row.querySelector(`#rng_${param.id}`);
+
+            const onParamChange = (val) => {
+              const parsed = parseFloat(val);
+              if (Number.isNaN(parsed)) return;
+              state.params[param.id] = parsed;
+              numEl.value = parsed;
+              rngEl.value = Math.max(param.min, Math.min(param.max, parsed));
+              if (
+                state.module === "B" &&
+                state.sub === "inclined" &&
+                (param.id === "mus" || param.id === "muk")
+              ) {
+                document.getElementById("materialPreset").value = "custom";
+              }
+              validatePhysics();
+              recomputeGraphSeries();
+              updateAllViews();
+            };
+
+            rngEl.addEventListener("input", (e) =>
+              onParamChange(e.target.value),
+            );
+            numEl.addEventListener("change", (e) =>
+              onParamChange(e.target.value),
+            );
+          });
+
+          validatePhysics();
+        }
+
+        function validatePhysics() {
+          const alertBox = document.getElementById("physicsAlertBox");
+          const alertText = document.getElementById("physicsAlertText");
+          let warning = null;
+
+          if (state.module === "B" && state.sub === "inclined") {
+            if (state.params.muk > state.params.mus) {
+              warning = `Inconsistencia física: μₖ (${state.params.muk}) > μₛ (${state.params.mus}). En superficies reales se cumple μₛ ≥ μₖ.`;
+            }
+          }
+          if (state.module === "E" && state.customFn.compiled.error) {
+            warning = `Error sintáctico en función matemática: ${state.customFn.compiled.error}`;
+          }
+
+          if (warning) {
+            alertText.textContent = warning;
+            alertBox.classList.remove("hidden");
+          } else {
+            alertBox.classList.add("hidden");
+          }
+        }
+
+        function buildChartTabs(subObj) {
+          const tabsEl = document.getElementById("chartSelectorTabs");
+          tabsEl.innerHTML = "";
+          subObj.charts.forEach((cName, idx) => {
+            const btn = document.createElement("button");
+            btn.className =
+              idx === state.activeChartIndex
+                ? "px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-blue-600 text-white"
+                : "px-2 py-0.5 rounded text-[11px] font-mono text-slate-400 hover:text-white";
+            btn.textContent = cName;
+            btn.onclick = () => {
+              state.activeChartIndex = idx;
+              buildChartTabs(subObj);
+              recomputeGraphSeries();
+              renderGraphOnly();
+            };
+            tabsEl.appendChild(btn);
+          });
+        }
+
+        function getTMax() {
+          if (state.params.tMax) return state.params.tMax;
+          if (state.params.dt) return state.params.dt;
+          if (state.module === "A" && state.sub === "parabolic") {
+            const ev = PhysicsEngine.MODULES.A.submodules.parabolic.evaluate(
+              state.params,
+              0,
+            );
+            return Math.max(2, Math.ceil(ev.tFlight * 1.1));
+          }
+          if (state.module === "B" && state.sub === "inclined") {
+            const ev = PhysicsEngine.MODULES.B.submodules.inclined.evaluate(
+              state.params,
+              0,
+            );
+            return Number.isFinite(ev.tEnd)
+              ? Math.max(2, Math.ceil(ev.tEnd * 1.1))
+              : 6;
+          }
+          if (state.module === "C" && state.sub === "slide") return 2.5;
+          if (state.module === "C" && state.sub === "springGun") return 1.2;
+          return 8;
+        }
+
+        function recomputeGraphSeries() {
+          const subObj =
+            PhysicsEngine.MODULES[state.module].submodules[state.sub];
+          const tMax = getTMax();
+          const samples = 100;
+          const chartName =
+            subObj.charts[state.activeChartIndex] || subObj.charts[0];
+          const series = [];
+
+          const makeSerie = (label, color, extractor) => {
+            const points = [];
+            for (let i = 0; i <= samples; i++) {
+              const ti = (tMax * i) / samples;
+              const ev = subObj.evaluate(state.params, ti, state.customFn);
+              points.push({ t: ti, y: extractor(ev) });
+            }
+            series.push({ label, color, points });
+          };
+
+          if (chartName === "x(t)")
+            makeSerie("Posición x (m)", "#06b6d4", (e) => e.x ?? 0);
+          else if (chartName === "y(t)")
+            makeSerie("Altura y (m)", "#06b6d4", (e) => e.y ?? e.yNow ?? 0);
+          else if (chartName === "h(t)")
+            makeSerie("Altura h (m)", "#06b6d4", (e) => e.h ?? 0);
+          else if (chartName === "v(t)")
+            makeSerie("Velocidad v (m/s)", "#10b981", (e) => e.v ?? 0);
+          else if (chartName === "a(t)")
+            makeSerie("Aceleración a (m/s²)", "#f59e0b", (e) => e.a ?? 0);
+          else if (chartName === "a_c(t)")
+            makeSerie(
+              "Acel. centrípeta a_c (m/s²)",
+              "#f43f5e",
+              (e) => e.ac ?? 0,
+            );
+          else if (chartName === "ω(t)")
+            makeSerie("Vel. angular ω (rad/s)", "#8b5cf6", (e) => e.omega ?? 0);
+          else if (chartName === "F_neta(t)")
+            makeSerie("Fuerza neta (N)", "#f43f5e", (e) => e.Fnet ?? 0);
+          else if (chartName === "Tensión")
+            makeSerie("Tensión T (N)", "#f59e0b", (e) => e.T ?? 0);
+          else if (chartName === "R(t)")
+            makeSerie("Arrastre R (N)", "#f59e0b", (e) => e.R ?? 0);
+          else if (chartName === "Energías(t)" || chartName === "Energía(t)") {
+            makeSerie("Ec (J)", "#10b981", (e) => e.Ec ?? 0);
+            makeSerie("Ep (J)", "#3b82f6", (e) => e.Ug ?? e.Epe ?? e.Wnow ?? 0);
+            makeSerie("Em (J)", "#f59e0b", (e) => e.Em ?? e.W ?? 0);
+          } else {
+            makeSerie("Magnitud", "#3b82f6", (e) => e.v ?? e.x ?? 0);
+          }
+
+          cachedSeries = series;
+        }
+
+        function renderGraphOnly() {
+          const graphCanvas = document.getElementById("graphCanvas");
+          const subObj =
+            PhysicsEngine.MODULES[state.module].submodules[state.sub];
+          VisualizationSystem.renderGraph(
+            graphCanvas,
+            cachedSeries,
+            state.t,
+            getTMax(),
+            subObj.charts[state.activeChartIndex],
+          );
+        }
+
+        function updateAllViews() {
+          const subObj =
+            PhysicsEngine.MODULES[state.module].submodules[state.sub];
+          const evalData = subObj.evaluate(
+            state.params,
+            state.t,
+            state.customFn,
+          );
+
+          // 1. HUD de tiempo
+          document.getElementById("hudTime").textContent = state.t.toFixed(2);
+          document.getElementById("simCanvasTitle").textContent = subObj.title;
+
+          // 2. Canvas Visual
+          const simCanvas = document.getElementById("simCanvas");
+          VisualizationSystem.renderSimulation(simCanvas, state, evalData);
+
+          // 3. Leyenda de vectores
+          const legendEl = document.getElementById("vectorLegend");
+          legendEl.innerHTML = `
+                <span class="text-emerald-400">➔ v (Velocidad)</span>
+                <span class="text-amber-400">➔ a / f_r / F_e</span>
+                <span class="text-rose-400">➔ mg / a_c</span>
+                <span class="text-cyan-400">➔ N / Posición</span>
+            `;
+
+          // 4. Telemetría instantánea
+          updateTelemetry(evalData);
+
+          // 5. Gráfica temporal
+          renderGraphOnly();
+
+          // 6. Panel Matemático en Tiempo Real (A, B, C, D)
+          updateMathPanel(subObj, evalData);
+        }
+
+        function updateTelemetry(e) {
+          const grid = document.getElementById("telemetryGrid");
+          const items = [];
+          if (e.x !== undefined)
+            items.push({
+              k: "Posición x",
+              v: `${e.x.toFixed(2)} m`,
+              c: "text-cyan-300",
+            });
+          if (e.y !== undefined && state.sub !== "mrua" && state.module !== "E")
+            items.push({
+              k: "Altura y",
+              v: `${e.y.toFixed(2)} m`,
+              c: "text-cyan-300",
+            });
+          if (e.h !== undefined)
+            items.push({
+              k: "Altura h",
+              v: `${e.h.toFixed(2)} m`,
+              c: "text-cyan-300",
+            });
+          if (e.v !== undefined)
+            items.push({
+              k: "Velocidad v",
+              v: `${e.v.toFixed(2)} m/s`,
+              c: "text-emerald-400",
+            });
+          if (e.a !== undefined)
+            items.push({
+              k: "Aceleración a",
+              v: `${e.a.toFixed(2)} m/s²`,
+              c: "text-amber-400",
+            });
+          if (e.ac !== undefined)
+            items.push({
+              k: "Acel. centrípeta",
+              v: `${e.ac.toFixed(2)} m/s²`,
+              c: "text-rose-400",
+            });
+          if (e.T !== undefined && state.sub === "coupled")
+            items.push({
+              k: "Tensión T",
+              v: `${e.T.toFixed(2)} N`,
+              c: "text-amber-300",
+            });
+          if (e.vT !== undefined)
+            items.push({
+              k: "Vel. Terminal v_T",
+              v: `${e.vT.toFixed(2)} m/s`,
+              c: "text-purple-300",
+            });
+          if (e.Em !== undefined)
+            items.push({
+              k: "Energía Mec. E_m",
+              v: `${e.Em.toFixed(2)} J`,
+              c: "text-amber-300",
+            });
+          if (e.Pavg !== undefined)
+            items.push({
+              k: "Potencia P",
+              v: `${e.Pavg.toFixed(1)} W`,
+              c: "text-emerald-300",
+            });
+
+          grid.innerHTML = items
+            .slice(0, 4)
+            .map(
+              (it) => `
+                <div class="bg-slate-900/90 px-3 py-2">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400">${it.k}</div>
+                    <div class="text-xs font-mono font-bold ${it.c} mt-0.5">${it.v}</div>
+                </div>
+            `,
+            )
+            .join("");
+        }
+
+        function renderKatexSafe(elementId, latexStr) {
+          const el = document.getElementById(elementId);
+          if (!el) return;
+          try {
+            katex.render(latexStr, el, {
+              displayMode: true,
+              throwOnError: false,
+            });
+          } catch (err) {
+            el.textContent = latexStr;
+          }
+        }
+
+        function updateMathPanel(subObj) {
+          const panelData = subObj.mathPanel(
+            state.params,
+            state.t,
+            state.customFn,
+          );
+          renderKatexSafe("latexTheory", panelData.theory);
+          document.getElementById("theoryConditions").textContent =
+            panelData.conditions;
+          renderKatexSafe("latexSubstitution", panelData.substitution);
+          renderKatexSafe("latexResult", panelData.result);
+          document.getElementById("physicalInterpretation").textContent =
+            panelData.interpretation;
+        }
+
+        // Bucle de animación a 60 FPS
+        function loop(timestamp) {
+          if (!lastFrameTime) lastFrameTime = timestamp;
+          const dtReal = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+          lastFrameTime = timestamp;
+
+          if (state.isPlaying) {
+            const tMax = getTMax();
+            state.t += dtReal * state.speed;
+            if (state.t > tMax) {
+              // En osciladores continuos cicla; en eventos finitos se detiene al final
+              if (
+                (state.module === "D" && state.sub === "oscillator") ||
+                (state.module === "A" && state.sub === "circular")
+              ) {
+                state.t = state.t % tMax;
+              } else {
+                state.t = tMax;
+                setPlaying(false);
+              }
+            }
+            updateAllViews();
+          }
+          requestAnimationFrame(loop);
+        }
+
+        function setPlaying(playState) {
+          state.isPlaying = playState;
+          document.getElementById("playPauseIcon").textContent = playState
+            ? "⏸"
+            : "▶";
+          document.getElementById("playPauseText").textContent = playState
+            ? "Pausar"
+            : "Reanudar";
+          document.getElementById("simStatusDot").className = playState
+            ? "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"
+            : "w-2.5 h-2.5 rounded-full bg-amber-400";
+        }
+
+        function showToast(msg, icon = "✅") {
+          const toast = document.getElementById("toastNotification");
+          document.getElementById("toastMsg").textContent = msg;
+          document.getElementById("toastIcon").textContent = icon;
+          toast.classList.remove("translate-y-20", "opacity-0");
+          setTimeout(
+            () => toast.classList.add("translate-y-20", "opacity-0"),
+            2800,
+          );
+        }
+
+        function bindGlobalEvents() {
+          // Navegación entre módulos
+          document.querySelectorAll(".mod-tab").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              document.getElementById("presetBanner").classList.add("hidden");
+              loadModule(btn.dataset.module);
+            });
+          });
+
+          // Selector de Presets Universitarios
+          document
+            .getElementById("presetSelector")
+            .addEventListener("change", (e) => {
+              const id = e.target.value;
+              if (!id) return;
+              const preset = PresetLibrary.getAllPresets().find(
+                (p) => p.id === id,
+              );
+              if (!preset) return;
+
+              loadModule(preset.module, preset.sub);
+              Object.assign(state.params, preset.params);
+
+              if (preset.customFn) {
+                state.customFn.type = preset.customFn.type;
+                state.customFn.expr = preset.customFn.expr;
+                state.customFn.compiled = SymbolicMathEngine.compileExpression(
+                  preset.customFn.expr,
+                );
+                document.getElementById("fnExpressionInput").value =
+                  preset.customFn.expr;
+                document.querySelectorAll(".fn-type-btn").forEach((b) => {
+                  const active = b.dataset.fnType === preset.customFn.type;
+                  b.className = active
+                    ? "fn-type-btn active py-1 text-xs font-mono font-bold rounded bg-cyan-600 text-white"
+                    : "fn-type-btn py-1 text-xs font-mono font-bold rounded text-slate-400 hover:text-white";
+                });
+              }
+
+              const subObj =
+                PhysicsEngine.MODULES[preset.module].submodules[preset.sub];
+              buildParameterControls(subObj);
+              state.t = preset.initTime !== undefined ? preset.initTime : 0;
+              setPlaying(false);
+              recomputeGraphSeries();
+              updateAllViews();
+
+              // Mostrar banner con enunciado y resultado esperado
+              document.getElementById("presetTitle").textContent = preset.name;
+              document.getElementById("presetDesc").textContent = preset.desc;
+              document.getElementById("presetExpected").textContent =
+                `Esperado: ${preset.expected}`;
+              document
+                .getElementById("presetBanner")
+                .classList.remove("hidden");
+            });
+
+          document
+            .getElementById("btnCloseBanner")
+            .addEventListener("click", () => {
+              document.getElementById("presetBanner").classList.add("hidden");
+            });
+
+          // Guardar configuración en localStorage
+          document
+            .getElementById("btnSaveConfig")
+            .addEventListener("click", () => {
+              const subObj =
+                PhysicsEngine.MODULES[state.module].submodules[state.sub];
+              const customPreset = {
+                id: "custom_" + Date.now(),
+                name: `★ Guardado: ${subObj.title} (${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})`,
+                module: state.module,
+                sub: state.sub,
+                desc: "Configuración personalizada guardada por el estudiante en el laboratorio virtual.",
+                expected: "Cálculo en tiempo real",
+                params: { ...state.params },
+                customFn:
+                  state.module === "E"
+                    ? { type: state.customFn.type, expr: state.customFn.expr }
+                    : null,
+                initTime: state.t,
+              };
+              PresetLibrary.saveCustomPreset(customPreset);
+              populatePresetSelector();
+              showToast("Configuración guardada en el banco de presets");
+            });
+
+          // Selector de materiales reales (Tabla 5.1)
+          document
+            .getElementById("materialPreset")
+            .addEventListener("change", (e) => {
+              if (e.target.value === "custom") return;
+              const [mus, muk] = e.target.value.split(",").map(Number);
+              state.params.mus = mus;
+              state.params.muk = muk;
+              const subObj = PhysicsEngine.MODULES.B.submodules.inclined;
+              buildParameterControls(subObj);
+              recomputeGraphSeries();
+              updateAllViews();
+            });
+
+          // Controles de Módulo E (Funciones matemáticas)
+          document.querySelectorAll(".fn-type-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.customFn.type = btn.dataset.fnType;
+              document.querySelectorAll(".fn-type-btn").forEach((b) => {
+                b.className =
+                  b === btn
+                    ? "fn-type-btn active py-1 text-xs font-mono font-bold rounded bg-cyan-600 text-white"
+                    : "fn-type-btn py-1 text-xs font-mono font-bold rounded text-slate-400 hover:text-white";
+              });
+              recomputeGraphSeries();
+              updateAllViews();
+            });
+          });
+
+          const applyFn = () => {
+            const expr = document.getElementById("fnExpressionInput").value;
+            state.customFn.expr = expr;
+            state.customFn.compiled =
+              SymbolicMathEngine.compileExpression(expr);
+            validatePhysics();
+            recomputeGraphSeries();
+            updateAllViews();
+          };
+
+          document
+            .getElementById("btnApplyFunction")
+            .addEventListener("click", applyFn);
+          document
+            .getElementById("fnExpressionInput")
+            .addEventListener("keydown", (e) => {
+              if (e.key === "Enter") applyFn();
+            });
+          document.querySelectorAll(".fn-quick").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              document.getElementById("fnExpressionInput").value =
+                btn.dataset.expr;
+              applyFn();
+            });
+          });
+
+          // Controles de reproducción temporal
+          document
+            .getElementById("btnPlayPause")
+            .addEventListener("click", () => {
+              if (!state.isPlaying && state.t >= getTMax() - 0.01) state.t = 0;
+              setPlaying(!state.isPlaying);
+            });
+
+          document.getElementById("btnStep").addEventListener("click", () => {
+            setPlaying(false);
+            state.t = Math.min(getTMax(), state.t + 0.05);
+            updateAllViews();
+          });
+
+          document
+            .getElementById("btnResetSim")
+            .addEventListener("click", () => {
+              state.t = 0;
+              setPlaying(true);
+              updateAllViews();
+            });
+
+          document
+            .getElementById("btnResetParams")
+            .addEventListener("click", () => {
+              loadModule(state.module, state.sub);
+              showToast("Parámetros restaurados", "↺");
+            });
+
+          document.querySelectorAll(".speed-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.speed = parseFloat(btn.dataset.speed);
+              document.querySelectorAll(".speed-btn").forEach((b) => {
+                b.className =
+                  b === btn
+                    ? "speed-btn active px-1.5 py-0.5 text-[10px] font-mono rounded bg-blue-600 text-white"
+                    : "speed-btn px-1.5 py-0.5 text-[10px] font-mono rounded text-slate-400 hover:text-white";
+              });
+            });
+          });
+
+          document
+            .getElementById("chkShowVectors")
+            .addEventListener("change", (e) => {
+              state.showVectors = e.target.checked;
+              updateAllViews();
+            });
+          document
+            .getElementById("chkShowFBD")
+            .addEventListener("change", (e) => {
+              state.showFBD = e.target.checked;
+              updateAllViews();
+            });
+
+          // Sincronización interactiva al hacer clic o arrastrar en la gráfica
+          const graphCanvas = document.getElementById("graphCanvas");
+          let isScrubbing = false;
+          const scrubGraph = (clientX) => {
+            const rect = graphCanvas.getBoundingClientRect();
+            const relX = clientX - rect.left;
+            const padL = 46,
+              padR = 16;
+            const plotW = rect.width - padL - padR;
+            const ratio = Math.max(0, Math.min(1, (relX - padL) / plotW));
+            setPlaying(false);
+            state.t = ratio * getTMax();
+            updateAllViews();
+          };
+
+          graphCanvas.addEventListener("mousedown", (e) => {
+            isScrubbing = true;
+            scrubGraph(e.clientX);
+          });
+          window.addEventListener("mousemove", (e) => {
+            if (isScrubbing) scrubGraph(e.clientX);
+          });
+          window.addEventListener("mouseup", () => {
+            isScrubbing = false;
+          });
+          graphCanvas.addEventListener(
+            "touchstart",
+            (e) => {
+              isScrubbing = true;
+              scrubGraph(e.touches[0].clientX);
+            },
+            { passive: true },
+          );
+          graphCanvas.addEventListener(
+            "touchmove",
+            (e) => {
+              if (isScrubbing) scrubGraph(e.touches[0].clientX);
+            },
+            { passive: true },
+          );
+          graphCanvas.addEventListener("touchend", () => {
+            isScrubbing = false;
+          });
+
+          // Acordeones colapsables del panel matemático
+          document.querySelectorAll(".accordion-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const target = document.getElementById(btn.dataset.target);
+              target.classList.toggle("hidden");
+            });
+          });
+
+          // Modal de Formulario Completo
+          document
+            .getElementById("btnToggleTheoryModal")
+            .addEventListener("click", () => {
+              renderFullFormulaModal();
+              document.getElementById("theoryModal").classList.remove("hidden");
+            });
+          document
+            .getElementById("btnCloseTheoryModal")
+            .addEventListener("click", () => {
+              document.getElementById("theoryModal").classList.add("hidden");
+            });
+
+          window.addEventListener("resize", () => updateAllViews());
+        }
+
+        function renderFullFormulaModal() {
+          const body = document.getElementById("theoryModalBody");
+          const sections = [
+            {
+              title: "1. Cinemática Vectorial y Rectilínea (UD2)",
+              tex: `v(t) = \\frac{dx}{dt}, \\quad a(t) = \\frac{dv}{dt} = \\frac{d^2x}{dt^2} \\qquad|\\qquad x(t) = x_0 + v_0 t + \\frac{1}{2}a t^2, \\quad v^2 = v_0^2 + 2a\\Delta x`,
+            },
+            {
+              title: "2. Movimiento Circular (MCU y MCUA)",
+              tex: `v = \\omega r, \\quad a_c = \\frac{v^2}{r} = \\omega^2 r, \\quad a_t = \\alpha r, \\quad \\vec{a} = \\vec{a}_t + \\vec{a}_c \\quad (\\vec{a}_t \\perp \\vec{a}_c)`,
+            },
+            {
+              title: "3. Dinámica, Rozamiento y Arrastre (UD2)",
+              tex: `\\sum \\vec{F} = m\\vec{a} = \\frac{d\\vec{p}}{dt} \\qquad f_s \\le \\mu_s N, \\quad f_k = \\mu_k N \\qquad R = -bv \\;\\lor\\; R = \\frac{1}{2}D\\rho A v^2`,
+            },
+            {
+              title: "4. Trabajo, Energía Mecánica y Potencia (UD3)",
+              tex: `W = \\int_{\\vec{r}_i}^{\\vec{r}_f} \\vec{F}\\cdot d\\vec{r} = \\Delta E_c \\qquad E_c = \\frac{1}{2}mv^2, \\quad U_g = mgh, \\quad U_e = \\frac{1}{2}kx^2 \\qquad \\Delta E_m = W_{nc}, \\quad P = \\frac{dW}{dt} = \\vec{F}\\cdot\\vec{v}`,
+            },
+          ];
+          body.innerHTML = sections
+            .map(
+              (s) => `
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                    <h4 class="font-bold text-cyan-400 mb-2">${s.title}</h4>
+                    <div class="modal-katex overflow-x-auto" data-tex="${s.tex}"></div>
+                </div>
+            `,
+            )
+            .join("");
+          body.querySelectorAll(".modal-katex").forEach((el) => {
+            katex.render(el.dataset.tex, el, {
+              displayMode: true,
+              throwOnError: false,
+            });
+          });
+        }
+
+        return { init };
+      })();
+
+      // Arranque seguro al cargar la página
+      window.addEventListener("DOMContentLoaded", () => {
+        UIController.init();
+      });
+    </script>
+  </body>
+</html>
